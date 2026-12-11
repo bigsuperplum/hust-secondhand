@@ -9,20 +9,24 @@ const CODE_PATTERN = /^\d{6}$/
 Page({
   data: {
     loading: true,
+    loggedIn: true,
     error: '',
     verified: false,
     campusEmail: '',
     emailSuffix: CAMPUS_EMAIL_SUFFIX,
     email: '',
     code: '',
+    codeSent: false,
     demoCode: '',
     countdown: 0,
+    sending: false,
     verifying: false,
     errors: { email: '', code: '' }
   },
 
   onLoad() {
     this.timer = null
+    this.sentTo = ''
     this.load()
   },
 
@@ -40,12 +44,17 @@ Page({
     dataService.init()
       .then(() => dataService.getUser())
       .then((user) => {
-        const verified = !!(user && user.isVerified)
+        if (!user) {
+          this.setData({ loading: false, loggedIn: false, verified: false })
+          return
+        }
+        const verified = !!user.isVerified
         this.setData({
           loading: false,
+          loggedIn: true,
           verified: verified,
-          campusEmail: (user && user.campusEmail) || '',
-          email: verified ? (user.campusEmail || '') : (user && user.campusEmail) || ''
+          campusEmail: user.campusEmail || '',
+          email: user.campusEmail || ''
         })
       })
       .catch((err) => {
@@ -55,6 +64,10 @@ Page({
 
   onRetry() {
     this.load()
+  },
+
+  onGoProfile() {
+    wx.switchTab({ url: '/pages/profile/profile' })
   },
 
   onEmailInput(e) {
@@ -69,27 +82,43 @@ Page({
     this.setData({ code: e.detail.value, 'errors.code': '' })
   },
 
-  // 模拟发送：生成 6 位验证码直接显示在页面上，并开始 60 秒倒计时
+  // 向后端请求生成校园邮箱验证码，并启动 60 秒倒计时
   onSendCode() {
+    if (this.data.sending || this.data.countdown > 0) return
     const email = String(this.data.email || '').trim()
     if (!EMAIL_PATTERN.test(email)) {
       this.setData({ 'errors.email': '请输入以' + CAMPUS_EMAIL_SUFFIX + '结尾的校园邮箱' })
       return
     }
-    if (this.data.countdown > 0) return
 
-    let code = ''
-    for (let i = 0; i < 6; i++) code += Math.floor(Math.random() * 10)
-    this.sentTo = email
-    this.setData({ demoCode: code, code: '', 'errors.code': '', 'errors.email': '' })
-    this.startCountdown()
-    wx.showToast({ title: '演示验证码已生成', icon: 'none' })
+    this.setData({ sending: true, 'errors.email': '', 'errors.code': '' })
+    dataService.sendVerifyCode(email)
+      .then((res) => {
+        this.sentTo = (res && res.email) || email
+        const devCode = res && res.devCode ? String(res.devCode) : ''
+        this.setData({
+          sending: false,
+          codeSent: true,
+          demoCode: devCode,
+          code: '',
+          'errors.code': '',
+          'errors.email': ''
+        })
+        this.startCountdown((res && res.cooldown) || COUNTDOWN_SECONDS)
+        wx.showToast({ title: devCode ? '验证码已生成（调试回显）' : '验证码已发送，请查收邮件', icon: 'none' })
+      })
+      .catch((err) => {
+        this.setData({ sending: false })
+        const message = toErrorMessage(err, '获取验证码失败，请重试')
+        this.setData({ 'errors.email': message })
+      })
   },
 
-  startCountdown() {
+  startCountdown(seconds) {
     this.stopCountdown()
-    this.deadline = Date.now() + COUNTDOWN_SECONDS * 1000
-    this.setData({ countdown: COUNTDOWN_SECONDS })
+    const total = Number(seconds) > 0 ? Number(seconds) : COUNTDOWN_SECONDS
+    this.deadline = Date.now() + total * 1000
+    this.setData({ countdown: total })
     this.timer = setInterval(() => this.tickCountdown(), 1000)
   },
 
@@ -113,10 +142,6 @@ Page({
       this.setData({ 'errors.code': '请输入 6 位数字验证码' })
       return
     }
-    if (code !== this.data.demoCode) {
-      this.setData({ 'errors.code': '验证码不正确，请对照页面上的演示验证码' })
-      return
-    }
     // 邮箱地址不区分大小写：只把域名改成大写不算修改
     const email = String(this.data.email || '').trim()
     const sameEmail = !!this.sentTo && this.sentTo.toLowerCase() === email.toLowerCase()
@@ -128,21 +153,27 @@ Page({
     }
 
     this.setData({ verifying: true })
-    dataService.updateUser({ isVerified: true, campusEmail: this.sentTo, verifiedAt: Date.now() })
+    dataService.confirmVerifyCode(email, code)
       .then((user) => {
         this.stopCountdown()
         this.setData({
           verifying: false,
           verified: true,
-          campusEmail: user.campusEmail || this.sentTo,
+          campusEmail: (user && user.campusEmail) || this.sentTo,
           countdown: 0,
+          codeSent: false,
           demoCode: ''
         })
         wx.showToast({ title: '认证成功', icon: 'success' })
       })
       .catch((err) => {
         this.setData({ verifying: false })
-        wx.showToast({ title: toErrorMessage(err, '认证失败，请重试'), icon: 'none' })
+        if (err && err.code === 'EMAIL_CHANGED') {
+          this.stopCountdown()
+          this.setData({ countdown: 0, 'errors.code': toErrorMessage(err, '邮箱已修改，请重新获取验证码') })
+          return
+        }
+        this.setData({ 'errors.code': toErrorMessage(err, '认证失败，请重试') })
       })
   }
 })

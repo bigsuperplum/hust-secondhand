@@ -1,9 +1,10 @@
-// 数据层自测：node tools/check-data-layer.js
+// 数据层自测（本地降级模式）：node tools/check-data-layer.js
 // 在 Node 里直接跑 services/dataService.js 和 utils/searchUtil.js（没有 wx 时自动退回到内存存储），
-// 逐条对照 code_artifact.md 的验收标准。任一项不通过时退出码为 1。
+// 覆盖演示数据、搜索、ISBN、批量发布、片区/分类/排序、用户与管理员鉴权、校园认证、持久化与展示工具。
 
 const fs = require('fs')
 const ds = require('../services/dataService.js')
+const { DISTRICTS } = require('../data/constants.js')
 const { MOCK_GOODS } = require('../data/mockData.js')
 const isbn = require('../utils/isbn.js')
 const gv = require('../utils/goodsView.js')
@@ -25,8 +26,15 @@ const has = function (list, word) { return list.some(function (t) { return t.ind
 async function main() {
   await ds.init()
 
-  console.log('[演示数据]')
+  console.log('[演示数据与片区]')
+  const allowedDistricts = DISTRICTS.filter(function (d) { return d !== '全部' })
+  check('片区选项为 紫菘/韵苑/西区/东区/南区',
+    JSON.stringify(DISTRICTS) === JSON.stringify(['全部', '紫菘', '韵苑', '西区', '东区', '南区']), DISTRICTS)
   check('商品数量不少于 25', MOCK_GOODS.length >= 25, MOCK_GOODS.length)
+  check('所有演示商品均属于 5 个合法片区', MOCK_GOODS.every(function (g) { return allowedDistricts.indexOf(g.district) >= 0 }))
+  check('5 个片区都有在售演示商品', allowedDistricts.every(function (d) {
+    return MOCK_GOODS.some(function (g) { return g.district === d && g.status === 'on_sale' })
+  }))
   const missing = []
   MOCK_GOODS.forEach(function (goods) {
     goods.images.concat([goods.sellerAvatar]).forEach(function (src) {
@@ -48,7 +56,7 @@ async function main() {
   check('dw 第一条是大学物理上册', dw[0] && dw[0].indexOf('物理学') === 0 && dw[0].indexOf('上册') > 0, dw[0])
   check('dw 依次是上册、下册、实验', dw.length === 3 && dw[1].indexOf('下册') > 0 && dw[2].indexOf('实验') > 0, dw.join('|'))
   check('gs 第一条是高等数学上册', gs[0] && gs[0].indexOf('高等数学') === 0 && gs[0].indexOf('上册') > 0, gs[0])
-  check('gs 上册排在下载之前', gs.length === 2 && gs[1].indexOf('下册') > 0, gs.join('|'))
+  check('gs 上册排在下册之前', gs.length === 2 && gs[1].indexOf('下册') > 0, gs.join('|'))
   check('gs 不混入线代、概率论', gs.every(function (t) { return t.indexOf('高等数学') === 0 }))
   check('xd -> 线性代数', titles((await ds.listGoods({ keyword: 'xd' })).items)[0].indexOf('线性代数') === 0)
   check('jw -> 计算机网络', titles((await ds.listGoods({ keyword: 'jw' })).items)[0].indexOf('计算机网络') === 0)
@@ -78,7 +86,7 @@ async function main() {
   check('自建教材可被联想', (await ds.suggest('软件工程')).textbooks.length === 1)
   check('空 ISBN 返回 null', (await ds.findTextbookByIsbn('')) === null)
 
-  console.log('[验收 3] 批量发布')
+  console.log('[验收 3] 批量发布与教材词典')
   const before = (await ds.listGoods({ status: 'all', pageSize: 500 })).total
   const batch = await ds.publishBatch([
     { title: '高等数学（上册） 第七版', price: 9.9, condition: '九成新', category: '教材资料', district: '韵苑', images: ['/images/goods/book-gaoshu-shang.png'], courseTags: ['高等数学'], isbn13: '9787040396638', textbookId: 'gs_sx' },
@@ -99,30 +107,22 @@ async function main() {
   const again = await ds.publishBatch([{ title: '线性代数 第六版', price: 5, condition: '全新', category: '教材资料', district: '韵苑', images: [], courseTags: [], isbn13: '9787040396614', textbookId: 'xd' }])
   check('重复发布同一本被跳过', again.created.length === 0 && again.skipped.length === 1)
   let threw = ''
-  try { await ds.publishGoods({ title: '', price: 1 }) } catch (e) { threw = e.message }
+  try { await ds.publishGoods({ title: '', price: 1, district: '东区' }) } catch (e) { threw = e.message }
   check('空标题被拒绝', threw.indexOf('标题') >= 0, threw)
   threw = ''
-  try { await ds.publishGoods({ title: 'x', price: 0 }) } catch (e) { threw = e.message }
+  try { await ds.publishGoods({ title: 'x', price: 0, district: '东区' }) } catch (e) { threw = e.message }
   check('零价格被拒绝', threw.indexOf('价格') >= 0, threw)
+  threw = ''
+  try { await ds.publishGoods({ title: 'x', price: 5, district: '沁苑' }) } catch (e) { threw = e.message }
+  check('旧片区“沁苑”被拒绝', threw.indexOf('片区') >= 0, threw)
 
-  console.log('[验收 4] 按专业 + 年级配书')
-  const match = await ds.listGoods({ major: '工科通用', grade: '大一' })
-  const matchTitles = titles(match.items)
-  console.log('     工科通用 + 大一 -> ' + matchTitles.join(' | '))
-  check('配出在售教材', match.total >= 8, match.total)
-  check('结果全是教材资料', match.items.every(function (goods) { return goods.category === '教材资料' }))
-  check('包含高数、大物、C语言', has(matchTitles, '高等数学') && has(matchTitles, '物理学') && has(matchTitles, 'C程序设计'))
-  check('不含专业课教材', !has(matchTitles, '计算机网络') && !has(matchTitles, '计算机操作系统') && !has(matchTitles, '机器学习'))
-  const cs3 = titles((await ds.listGoods({ major: '计算机', grade: '大三' })).items)
-  console.log('     计算机 + 大三 -> ' + cs3.join(' | '))
-  check('计算机 + 大三：机器学习排第一，共 5 本', cs3.length === 5 && cs3[0].indexOf('机器学习') === 0, cs3.join('|'))
   const books = await ds.listTextbooks({ major: '工科通用', grade: '大一' })
-  check('教材列表按专业年级过滤', books.length >= 8 && books.every(function (b) {
+  check('批量发教材词典按专业年级过滤', books.length >= 8 && books.every(function (b) {
     return b.majors.indexOf('工科通用') >= 0 && b.grades.indexOf('大一') >= 0
   }), books.length)
   check('教材列表不带条件时返回全部（字典 27 + 自建 1）', (await ds.listTextbooks()).length === 28)
 
-  console.log('[验收 5] 片区 + 分类 + 排序')
+  console.log('[验收 4] 片区 + 分类 + 排序')
   const combo = await ds.listGoods({ district: '韵苑', category: '教材资料', sort: 'price_asc', pageSize: 500 })
   const prices = combo.items.map(function (goods) { return goods.price })
   check('片区和分类同时生效', combo.items.length >= 3 && combo.items.every(function (goods) {
@@ -135,9 +135,7 @@ async function main() {
   check('最新发布在前', times.every(function (t, i) { return i === 0 || times[i - 1] >= t }))
   const p1 = await ds.listGoods({ page: 1, pageSize: 10 })
   const p2 = await ds.listGoods({ page: 2, pageSize: 10 })
-  const p3 = await ds.listGoods({ page: 3, pageSize: 10 })
   check('分页', p1.items.length === 10 && p2.items.length === 10 && p1.hasMore && p1.total === p2.total && p1.items[0].id !== p2.items[0].id)
-  // 最后一页按总数算，不写死页码
   const lastPage = Math.ceil(p1.total / 10)
   const last = await ds.listGoods({ page: lastPage, pageSize: 10 })
   check('最后一页 hasMore 为 false', last.items.length > 0 && last.items.length <= 10 && !last.hasMore && (lastPage - 1) * 10 + last.items.length === p1.total, last.items.length)
@@ -145,12 +143,18 @@ async function main() {
   check('超出范围的页返回空列表', beyond.items.length === 0 && !beyond.hasMore && beyond.total === p1.total)
   check('片区“全部”等于不筛选', (await ds.listGoods({ district: '全部', pageSize: 500 })).total === (await ds.listGoods({ pageSize: 500 })).total)
 
-  console.log('[验收 6] 持久化')
+  console.log('[验收 5] 用户鉴权、管理员权限与持久化')
+  const initialUser = await ds.getUser()
+  check('默认用户为普通用户（非管理员）', initialUser.username === 'xiaolin' && initialUser.isAdmin === false)
+  threw = ''
+  try { await ds.getAdminSampleIsbns() } catch (e) { threw = e.message }
+  check('普通用户调用模拟扫码样例被拒绝', threw.indexOf('管理员') >= 0, threw)
+
   const g = await ds.publishGoods({
-    title: '测试持久化', description: 'd', price: 3.5, condition: '全新', category: '生活日用', district: '西区',
+    title: '测试持久化', description: 'd', price: 3.5, condition: '全新', category: '生活日用', district: '南区',
     pickupNote: '食堂门口当面', images: ['/images/goods/box.png'], courseTags: [], isbn13: '', textbookId: ''
   })
-  check('发布时快照卖家联系方式', g.sellerContact.wechat === 'hust_xiaolin' && g.sellerId === 'u_me' && g.status === 'on_sale' && !!g.id && g.createdAt > 0)
+  check('发布时快照卖家联系方式', g.sellerContact.wechat === 'hust_xiaolin' && g.sellerId === 'u_me' && g.status === 'on_sale' && g.district === '南区')
   check('价格保留两位小数', g.price === 3.5)
   check('收藏', (await ds.toggleFavorite(g.id)) === true && (await ds.isFavorite(g.id)) === true)
   check('取消收藏', (await ds.toggleFavorite(g.id)) === false && (await ds.isFavorite(g.id)) === false)
@@ -172,23 +176,32 @@ async function main() {
   threw = ''
   try { await ds.updateGoods(g.id, { status: 'deleted' }) } catch (e) { threw = e.message }
   check('非法状态被拒绝', threw.indexOf('状态') >= 0, threw)
-  const user = await ds.updateUser({ wechat: 'new_wx', isVerified: true, campusEmail: 'a@hust.edu.cn', verifiedAt: 1 })
-  check('用户字段合并保存', user.wechat === 'new_wx' && user.isVerified === true && user.nickname === '小林同学')
-  check('未定义的字段被忽略', (await ds.updateUser({ role: 'admin' })).role === undefined)
+
+  const updated = await ds.updateUser({ wechat: 'new_wx', role: 'admin', isAdmin: true, isVerified: true })
+  check('用户资料更新合并保存且忽略越权字段',
+    updated.wechat === 'new_wx' && updated.nickname === '小林同学' && updated.isAdmin === false && updated.isVerified === false)
+  const codeRes = await ds.sendVerifyCode('a@hust.edu.cn')
+  const verifiedUser = await ds.confirmVerifyCode('a@hust.edu.cn', codeRes.devCode)
+  check('校园认证流程通过并保存邮箱', verifiedUser.isVerified === true && verifiedUser.campusEmail === 'a@hust.edu.cn')
+
+  const adminUser = await ds.login('admin', 'admin123')
+  check('管理员登录成功', adminUser.isAdmin === true && adminUser.role === 'admin')
+  const samples = await ds.getAdminSampleIsbns()
+  check('管理员可获取模拟扫码样例', samples.length === 4)
+  await ds.switchDemoRole('user')
+
   check('删除商品', (await ds.deleteGoods(g.id)) === true && (await ds.getGoods(g.id)) === null && (await ds.isFavorite(g.id)) === false)
   check('删除不存在的商品返回 false', (await ds.deleteGoods('nope')) === false)
   check('更新不存在的商品返回 null', (await ds.updateGoods('nope', { status: 'sold' })) === null)
   check('查询不存在的商品返回 null', (await ds.getGoods('nope')) === null)
 
-  console.log('[验收 7] 详情页数据')
+  console.log('[验收 6] 详情页数据与联想')
   const phone = await ds.getGoods('g_phone_u_2')
   check('有联系方式的卖家', phone.sellerContact.wechat === 'aze_hust' && phone.isVerified === true)
   const anon = await ds.getGoods('g_kettle_u_7')
   check('联系方式缺失的卖家', anon.sellerContact.wechat === '' && anon.sellerContact.qq === '')
   const fan = await ds.getGoods('g_fan_u_3')
   check('已出商品', fan.status === 'sold')
-
-  console.log('[联想]')
   const s = await ds.suggest('dw')
   check('联想教材', s.textbooks.length === 3 && s.textbooks[0].title.indexOf('物理学') === 0, s.textbooks.map(function (b) { return b.title }).join('|'))
   check('联想商品不超过 5 条', s.goods.length >= 2 && s.goods.length <= 5)

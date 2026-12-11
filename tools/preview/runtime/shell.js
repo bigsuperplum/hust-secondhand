@@ -613,8 +613,52 @@
     getNetworkType: function (o) { return settle(o, function () { return { networkType: 'wifi' } }) },
     onNetworkStatusChange: noop,
 
-    // 网络：预览环境没有后端，调用即失败
-    request: function (o) { return settle(o, function () { throw { errMsg: 'request:fail 预览环境不支持网络请求' } }) },
+    // 登录：开发预览环境下返回固定模拟 code，供 /api/auth/wx-login 联调
+    login: function (o) {
+      return settle(o, function () { return { code: 'preview_wx_code', errMsg: 'login:ok' } })
+    },
+
+    // 网络：通过 fetch 对接后端 HTTP API（默认走预览服务挂载的 /api/*）
+    request: function (o) {
+      var opts = o || {}
+      return settle(opts, function () {
+        var url = String(opts.url || '')
+        var method = String(opts.method || 'GET').toUpperCase()
+        var headers = Object.assign({}, opts.header || {})
+        var fetchOpts = { method: method, headers: headers }
+        if (opts.data !== undefined && opts.data !== null) {
+          if (method === 'GET' || method === 'HEAD') {
+            if (typeof opts.data === 'object') {
+              var qs = Object.keys(opts.data).map(function (k) {
+                return encodeURIComponent(k) + '=' + encodeURIComponent(String(opts.data[k]))
+              }).join('&')
+              if (qs) url += (url.indexOf('?') >= 0 ? '&' : '?') + qs
+            }
+          } else if (typeof opts.data === 'string') {
+            fetchOpts.body = opts.data
+          } else {
+            if (!headers['Content-Type'] && !headers['content-type']) {
+              headers['Content-Type'] = 'application/json'
+            }
+            fetchOpts.body = JSON.stringify(opts.data)
+          }
+        }
+        return global.fetch(url, fetchOpts).then(function (res) {
+          var ct = String(res.headers.get('content-type') || '').toLowerCase()
+          var resHeaders = {}
+          res.headers.forEach(function (v, k) { resHeaders[k] = v })
+          return res.text().then(function (text) {
+            var data = text
+            if (ct.indexOf('application/json') >= 0) {
+              try { data = JSON.parse(text) } catch (e) { /* 保留原文 */ }
+            }
+            return { data: data, statusCode: res.status, header: resHeaders, errMsg: 'request:ok' }
+          })
+        }, function (err) {
+          throw { errMsg: 'request:fail ' + (err && err.message ? err.message : String(err)) }
+        })
+      })
+    },
     uploadFile: function (o) { return settle(o, function () { throw { errMsg: 'uploadFile:fail 预览环境不支持上传' } }) },
     downloadFile: function (o) { return settle(o, function () { throw { errMsg: 'downloadFile:fail 预览环境不支持下载' } }) }
   }
@@ -784,11 +828,16 @@
     document.documentElement.setAttribute('data-preview-ready', '1')
   }
 
-  // 清空模拟的本地缓存并重载，恢复到演示数据的初始状态
+  // 清空模拟的本地缓存并重置后端演示数据，然后重载恢复初始状态
   P.resetStore = function () {
     store = {}
     saveStore()
-    global.location.reload()
+    var reload = function () { global.location.reload() }
+    if (typeof global.fetch === 'function') {
+      global.fetch('/api/dev/reset', { method: 'POST' }).then(reload, reload)
+    } else {
+      reload()
+    }
   }
 
   P.start = start

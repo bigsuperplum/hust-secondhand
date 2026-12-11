@@ -154,8 +154,9 @@ class Page {
     await this.waitFor('document.documentElement.getAttribute("data-preview-ready") === "1"', 8000, '预览启动')
   }
 
-  // 清空模拟的本地缓存后回到首页：与点“重置演示数据”再回到广场的效果相同
+  // 清空模拟的本地缓存并重置后端演示库后回到首页：与点“重置演示数据”再回到广场的效果相同
   async resetData(url) {
+    await this.eval('fetch("/api/dev/reset",{method:"POST"}).catch(function(){})')
     await this.eval('localStorage.removeItem("__preview_store__")')
     await this.goto(url)
   }
@@ -276,7 +277,7 @@ async function main() {
   fs.mkdirSync(shotDir, { recursive: true })
   const profile = path.join(tmp, 'profile')
 
-  const preview = createServer({ watch: false })
+  const preview = createServer({ watch: false, memoryDb: true, verifyCooldownMs: 0, silentApiLog: true })
   const wantedPort = portArg >= 0 && args[portArg + 1] ? parseInt(args[portArg + 1], 10) || 0 : 0
   await new Promise(function (resolve, reject) {
     preview.server.once('error', reject)
@@ -416,11 +417,16 @@ async function run(page, base) {
 
   /* ---------- 广场：筛选、排序、加载更多 ---------- */
   console.log('[广场]')
+  check('前端已连通真实 Node.js 后端', (await ds('getMode()')) === 'remote', await ds('getMode()'))
+  check('首页已移除专业配书入口', !(await exists('#wx-body .match-entry')))
+  const districtChips = await texts('#wx-body .filter-row:first-child .chip')
+  check('首页片区选项为 全部/紫菘/韵苑/西区/东区/南区',
+    JSON.stringify(districtChips) === JSON.stringify(['全部', '紫菘', '韵苑', '西区', '东区', '南区']), districtChips)
   const totalAll = await data('.total')
   const dsAll = await ds('listGoods({ pageSize: 1 }).then(function(r){return r.total})')
   check('首页数量与数据层一致', totalAll === dsAll && totalAll >= 25, [totalAll, dsAll])
   const yunyuan = await ds('listGoods({ district: "韵苑", pageSize: 1 }).then(function(r){return r.total})')
-  await page.click('#wx-body .filter-row .chip', 1)
+  await page.click('#wx-body .filter-row .chip', 2)
   await waitTotal(yunyuan)
   check('按片区筛选后数量减少', yunyuan > 0 && yunyuan < totalAll, yunyuan + ' / ' + totalAll)
   check('筛选后卡片全部是韵苑', await ev('[].every.call(document.querySelectorAll("#wx-body .goods-card"),function(c){return c.querySelector(".tag-primary").textContent==="韵苑"})'))
@@ -462,6 +468,7 @@ async function run(page, base) {
   await page.click('#wx-body .search-entry')
   await waitRoute('pages/search/search')
   check('搜索页栈深 2', (await stackDepth()) === 2)
+  check('搜索页标题为“搜索”且已移除专业配书标签', (await text('#wx-nav-title')) === '搜索' && !(await exists('#wx-body .mode-tabs')))
   check('有上一页时显示返回按钮', await ev('!document.getElementById("wx-nav-back").hidden'))
   check('非 tab 页隐藏 tabBar', await ev('document.getElementById("wx-tabbar").hidden'))
   check('未输入时显示热门搜索', (await text('#wx-body .search-tip')).indexOf('dw') >= 0)
@@ -503,28 +510,15 @@ async function run(page, base) {
   const afterType = await ev('(function(){var e=document.querySelector("#wx-body .search-input");return {value:e.value,start:e.selectionStart,active:document.activeElement===e}})()')
   check('连续输入不丢焦点、不丢字', afterType.value === '高数上' && afterType.active && afterType.start === 3, afterType)
 
-  /* ---------- 专业配书 ---------- */
-  await page.clickText('专业配书')
+  // 清空后再搜“高数”并按片区“韵苑”筛选，进入商品详情验证返回后筛选状态保留
   const user = await ds('getUser()')
-  const matchExpected = await ds('listGoods({ major: ' + JSON.stringify(user.major) + ', grade: ' + JSON.stringify(user.grade) + ', pageSize: 10 }).then(function(r){return r.total})')
-  const matchBooks = await ds('listTextbooks({ major: ' + JSON.stringify(user.major) + ', grade: ' + JSON.stringify(user.grade) + ' }).then(function(b){return b.length})')
-  await page.waitFor('window.__preview.currentPage().instance.data.mode === "match" && window.__preview.currentPage().instance.data.total === ' + matchExpected, 4000, '配书结果')
-  check('默认按用户的专业年级配书', matchExpected > 0 && (await data('.total')) === matchExpected && (await data('.matchTextbooks.length')) === matchBooks,
-    [matchExpected, matchBooks])
-  const matchTitles = await titlesOf('listGoods({ major: ' + JSON.stringify(user.major) + ', grade: ' + JSON.stringify(user.grade) + ', sort: "newest", pageSize: 10 })')
-  check('配书结果与数据层逐项一致（按最新发布）', matchTitles.length > 0 && JSON.stringify(await texts('#wx-body .result-title')) === JSON.stringify(matchTitles), matchTitles)
-  await page.shot('search-match')
   const majors = await consts('MAJORS')
-  await page.click('#wx-body .match-picker', 0)
-  await page.waitFor('document.querySelectorAll("#wx-ui-layer .wx-action-sheet-item").length === ' + majors.length, 4000, '专业选择器')
-  check('picker 弹出的是专业列表', (await text('#wx-ui-layer .wx-action-sheet-item', majors.indexOf('机械'))) === '机械')
-  await page.shot('search-picker')
-  await page.clickSheetItem('机械')
-  const mech = await ds('listGoods({ major: "机械", grade: "大二", pageSize: 10 }).then(function(r){return r.total})')
-  const mechBooks = await ds('listTextbooks({ major: "机械", grade: "大二" }).then(function(b){return b.length})')
-  await page.waitFor('window.__preview.currentPage().instance.data.majorIndex === ' + majors.indexOf('机械') + ' && window.__preview.currentPage().instance.data.total === ' + mech, 4000, '切换专业')
-  check('切换专业后重新配书', mech > 0 && mech !== matchExpected && (await data('.majors[' + majors.indexOf('机械') + ']')) === '机械', mech)
-  check('配书教材标签同步更新', (await count('#wx-body .match-books-scroll .chip')) === mechBooks, mechBooks)
+  await page.click('#wx-body .search-clear')
+  await page.waitFor('window.__preview.currentPage().instance.data.view === "idle"', 4000, '清空再搜')
+  await page.clickText('高数')
+  await page.waitFor('window.__preview.currentPage().instance.data.view === "result" && document.querySelectorAll("#wx-body .result-item").length > 0', 4000, '高数结果')
+  await page.click('#wx-body .wx-page:not([hidden]) .filter-row .chip', 2)
+  await page.waitFor('window.__preview.currentPage().instance.data.district === "韵苑" && document.querySelectorAll("#wx-body .wx-page:not([hidden]) .result-item").length === 1', 4000, '搜索页按韵苑筛选')
 
   /* ---------- 详情 ---------- */
   console.log('[详情]')
@@ -582,10 +576,10 @@ async function run(page, base) {
 
   await page.click('#wx-nav-back')
   await waitRoute('pages/search/search')
-  check('返回后搜索页仍保持筛选状态', (await data('.mode')) === 'match' && (await data('.majorIndex')) === majors.indexOf('机械'))
+  check('返回后搜索页仍保持筛选状态', (await data('.searchedKeyword')) === '高数' && (await data('.district')) === '韵苑')
   check('返回后栈深 2', (await stackDepth()) === 2)
 
-  /* ---------- 发布：模拟扫码 ---------- */
+  /* ---------- 发布：普通用户隐藏模拟扫码 / 管理员可用模拟扫码 ---------- */
   console.log('[发布]')
   await tab(0)
   await waitRoute('pages/index/index')
@@ -597,12 +591,54 @@ async function run(page, base) {
   await waitRoute('pages/publish/publish')
   check('发布页标题', (await text('#wx-nav-title')) === '发布')
   check('发布页 tab 高亮', (await ev('document.querySelector("#wx-tabbar .wx-tabbar-item-active span").textContent')) === '发布')
+  const hasSimBtn = function () {
+    return ev('[].some.call(document.querySelectorAll("#wx-body .scan-btn"),function(b){return b.textContent.indexOf("模拟扫码")>=0})')
+  }
+  check('普通用户不显示“模拟扫码填入”按钮', (await data('.isAdmin')) === false && !(await hasSimBtn()))
+  await page.shot('publish-scan-user')
+
+  // 切换为管理员：模拟扫码按钮立即出现，校验菜单、取消、未收录、无效条码
+  await page.click('#dev-role')
+  await page.waitFor('window.__preview.currentPage().instance.data.isAdmin === true', 4000, '切换管理员')
+  check('管理员显示“模拟扫码填入”按钮', await hasSimBtn())
   await page.shot('publish-scan')
 
   await page.clickText('模拟扫码填入')
   await page.waitFor('document.querySelectorAll("#wx-ui-layer .wx-action-sheet-item").length === 4', 4000, '模拟扫码菜单')
   await page.shot('publish-simulate')
-  await page.clickSheetItem('已收录：高等数学（上册）')
+  await page.click('#wx-ui-layer .wx-action-sheet-cancel')
+  await page.waitFor('!document.querySelector("#wx-ui-layer .wx-sheet-mask")', 4000, '关闭菜单')
+  check('取消模拟扫码不改变状态', (await data('.scanState')) === 'idle')
+  await page.clickText('模拟扫码填入')
+  await page.waitFor('document.querySelectorAll("#wx-ui-layer .wx-action-sheet-item").length === 4', 4000, '模拟扫码菜单')
+  await page.clickSheetItem('未收录：一本教材库里没有的书')
+  await page.waitFor('window.__preview.currentPage().instance.data.scanState === "unmatched"', 4000, '未命中')
+  check('未收录提示', (await text('#wx-body .scan-result-text')).indexOf('教材库里没有') >= 0)
+  const afterRescan = await ev('(function(){var f=window.__preview.currentPage().instance.data.form;return {title:f.title,price:f.price,textbookId:f.textbookId,images:f.images.length,isbn13:f.isbn13}})()')
+  check('重新扫码不会带上上一本书的信息', afterRescan.title === '' && afterRescan.price === '' && afterRescan.textbookId === '' &&
+    afterRescan.images === 0 && afterRescan.isbn13 === '9787302726746', afterRescan)
+  await page.click('#wx-body .remember-label')
+  await page.waitFor('window.__preview.currentPage().instance.data.rememberCustom === true', 4000, '勾选存入词典')
+  check('勾选后出现出版社输入框', await exists('#wx-body .remember-input'))
+  check('勾选框显示为选中', await ev('document.querySelector("#wx-body .wx-checkbox").classList.contains("wx-checked")'))
+  await page.shot('publish-unmatched')
+  await page.clickText('模拟扫码填入')
+  await page.waitFor('document.querySelectorAll("#wx-ui-layer .wx-action-sheet-item").length === 4', 4000, '模拟扫码菜单')
+  await page.clickSheetItem('无效：不是 ISBN 的商品条码')
+  await page.waitFor('window.__preview.currentPage().instance.data.scanState === "invalid"', 4000, '无效条码')
+  check('无效条码提示', (await text('#wx-body .scan-result-text')).indexOf('不是有效的 ISBN') >= 0)
+  check('无效条码后表单清空', (await data('.form.isbn13')) === '')
+
+  // 切回普通用户：模拟扫码按钮再次隐藏；普通用户走“扫码识别 ISBN”发布商品
+  await page.click('#dev-role')
+  await page.waitFor('window.__preview.currentPage().instance.data.isAdmin === false', 4000, '切回普通用户')
+  check('切回普通用户后“模拟扫码填入”再次隐藏', !(await hasSimBtn()))
+
+  await page.clickText('扫码识别 ISBN')
+  await page.waitFor('document.querySelector("#wx-ui-layer .wx-scan-input")', 4000, '扫码输入框')
+  await page.type('#wx-ui-layer .wx-scan-input', '9787040396638')
+  await page.shot('publish-scan-dialog')
+  await page.click('#wx-ui-layer .wx-modal-confirm')
   await page.waitFor('window.__preview.currentPage().instance.data.scanState === "matched"', 4000, '扫码命中')
   const book = await ds('findTextbookByIsbn("9787040396638")')
   const wantTitle = book.title + (book.title.indexOf(book.edition) >= 0 ? '' : ' ' + book.edition)
@@ -627,36 +663,9 @@ async function run(page, base) {
   await page.waitFor('window.__preview.currentPage().route === "pages/publish/publish" && !window.__preview.currentPage().instance.data.resultSheet', 4000, '回到发布页')
   check('发布页状态保留且表单已清空', (await data('.mode')) === 'scan' && (await data('.form.title')) === '' && (await data('.scanState')) === 'idle')
 
-  /* ---------- 发布：未收录、无效条码、取消 ---------- */
-  await page.clickText('模拟扫码填入')
-  await page.waitFor('document.querySelectorAll("#wx-ui-layer .wx-action-sheet-item").length === 4', 4000, '模拟扫码菜单')
-  await page.click('#wx-ui-layer .wx-action-sheet-cancel')
-  await page.waitFor('!document.querySelector("#wx-ui-layer .wx-sheet-mask")', 4000, '关闭菜单')
-  check('取消模拟扫码不改变状态', (await data('.scanState')) === 'idle')
-  await page.clickText('模拟扫码填入')
-  await page.waitFor('document.querySelectorAll("#wx-ui-layer .wx-action-sheet-item").length === 4', 4000, '模拟扫码菜单')
-  await page.clickSheetItem('未收录：一本教材库里没有的书')
-  await page.waitFor('window.__preview.currentPage().instance.data.scanState === "unmatched"', 4000, '未命中')
-  check('未收录提示', (await text('#wx-body .scan-result-text')).indexOf('教材库里没有') >= 0)
-  const afterRescan = await ev('(function(){var f=window.__preview.currentPage().instance.data.form;return {title:f.title,price:f.price,textbookId:f.textbookId,images:f.images.length,isbn13:f.isbn13}})()')
-  check('重新扫码不会带上上一本书的信息', afterRescan.title === '' && afterRescan.price === '' && afterRescan.textbookId === '' &&
-    afterRescan.images === 0 && afterRescan.isbn13 === '9787302726746', afterRescan)
-  await page.click('#wx-body .remember-label')
-  await page.waitFor('window.__preview.currentPage().instance.data.rememberCustom === true', 4000, '勾选存入词典')
-  check('勾选后出现出版社输入框', await exists('#wx-body .remember-input'))
-  check('勾选框显示为选中', await ev('document.querySelector("#wx-body .wx-checkbox").classList.contains("wx-checked")'))
-  await page.shot('publish-unmatched')
-  await page.clickText('模拟扫码填入')
-  await page.waitFor('document.querySelectorAll("#wx-ui-layer .wx-action-sheet-item").length === 4', 4000, '模拟扫码菜单')
-  await page.clickSheetItem('无效：不是 ISBN 的商品条码')
-  await page.waitFor('window.__preview.currentPage().instance.data.scanState === "invalid"', 4000, '无效条码')
-  check('无效条码提示', (await text('#wx-body .scan-result-text')).indexOf('不是有效的 ISBN') >= 0)
-  check('无效条码后表单清空', (await data('.form.isbn13')) === '')
-
   await page.clickText('扫码识别 ISBN')
   await page.waitFor('document.querySelector("#wx-ui-layer .wx-scan-input")', 4000, '扫码输入框')
   await page.type('#wx-ui-layer .wx-scan-input', '9787115379504')
-  await page.shot('publish-scan-dialog')
   await page.click('#wx-ui-layer .wx-modal-confirm')
   await page.waitFor('window.__preview.currentPage().instance.data.scanState === "matched"', 4000, '手动输入条码')
   check('输入条码识别为数据结构', (await data('.form.title')).indexOf('数据结构') === 0)
@@ -855,14 +864,14 @@ async function run(page, base) {
   await page.click('#wx-body .settings .cell', 3)
   await page.waitFor('document.querySelectorAll("#wx-ui-layer .wx-action-sheet-item").length === ' + majors.length, 4000, '专业选择器')
   await page.clickSheetItem('软件')
-  await page.waitFor('document.querySelector("#wx-body .profile-sub").textContent.indexOf("软件") === 0', 4000, '切换专业')
-  check('我的页 picker 修改专业', (await text('#wx-body .profile-sub')) === '软件 · ' + user.grade)
+  await page.waitFor('document.querySelector("#wx-body .profile-sub").textContent.indexOf("软件") >= 0', 4000, '切换专业')
+  check('我的页 picker 修改专业', (await text('#wx-body .profile-sub')).indexOf('软件 · ' + user.grade) >= 0)
 
   /* ---------- 校园认证 ---------- */
   console.log('[校园认证]')
   await page.clickText('去认证')
   await waitRoute('pages/verify/verify')
-  check('认证页有演示声明', (await text('#wx-body .verify-notice')).indexOf('演示认证') >= 0)
+  check('认证页有后端校验说明', (await text('#wx-body .verify-notice')).indexOf('后端生成并校验验证码') >= 0)
   await page.clickText('获取验证码')
   await page.waitFor('document.querySelector("#wx-body .field-error")', 4000, '邮箱校验')
   check('邮箱格式不对时给出提示', (await text('#wx-body .field-error')).indexOf('hust.edu.cn') >= 0)
@@ -959,12 +968,39 @@ async function run(page, base) {
   const beforeReload = await stats()
   await page.reload()
   await page.waitFor('document.querySelector("#wx-body .profile-name")', 5000, '刷新后我的页')
-  check('刷新后数据仍在（localStorage）', (await stats()) === beforeReload && (await stats()) === await expectStats(), [beforeReload, await stats()])
+  check('刷新后数据仍在（后端持久化）', (await stats()) === beforeReload && (await stats()) === await expectStats(), [beforeReload, await stats()])
   check('刷新后仍在认证状态', await exists('#wx-body .profile-head .badge-verified'))
-  check('刷新后专业仍是修改后的值', (await text('#wx-body .profile-sub')) === '软件 · ' + user.grade)
+  check('刷新后专业仍是修改后的值', (await text('#wx-body .profile-sub')).indexOf('软件 · ' + user.grade) >= 0)
+
+  /* ---------- 账号退出、注册、管理员登录 ---------- */
+  console.log('[账号与角色]')
+  await page.clickText('退出登录')
+  await page.waitFor('document.querySelector("#wx-ui-layer .wx-modal")', 4000, '退出确认')
+  await page.click('#wx-ui-layer .wx-modal-confirm')
+  await page.waitFor('document.querySelector("#wx-body .auth-card")', 4000, '进入未登录态')
+  check('退出登录后展示登录注册页', await exists('#wx-body .auth-card'))
+
+  await page.clickText('注册账号')
+  await page.waitFor('window.__preview.currentPage().instance.data.authMode === "register"', 4000, '切换注册')
+  await page.type('#wx-body .auth-card .input', 'smoke_stu', 0)
+  await page.type('#wx-body .auth-card .input', 'pass1234', 1)
+  await page.type('#wx-body .auth-card .input', '冒烟新生', 2)
+  await page.clickText('注册并登录')
+  await page.waitFor('document.querySelector("#wx-body .profile-name") && document.querySelector("#wx-body .profile-name").textContent === "冒烟新生"', 4000, '注册成功')
+  check('注册新账号并登录成功（非管理员）', !(await exists('#wx-body .badge-admin')))
+
+  await page.clickText('切换账号')
+  await page.waitFor('document.querySelector("#wx-body .auth-sheet")', 4000, '切换账号弹层')
+  await page.type('#wx-body .auth-sheet .input', 'admin', 0)
+  await page.type('#wx-body .auth-sheet .input', 'admin123', 1)
+  await page.click('#wx-body .auth-sheet .btn-primary')
+  await page.waitFor('document.querySelector("#wx-body .badge-admin")', 4000, '管理员登录')
+  check('通过账号密码登录管理员后显示管理员徽章', (await text('#wx-body .profile-name')) === '校园管理员')
 
   await tab(1)
   await waitRoute('pages/publish/publish')
+  await page.waitFor('window.__preview.currentPage().instance.data.isAdmin === true', 4000, '发布页同步管理员状态')
+  check('管理员账号进入发布页可见“模拟扫码填入”', await hasSimBtn())
   await page.clickText('批量发教材')
   await page.waitFor('document.querySelectorAll("#wx-body .batch-item").length > 0 && !window.__preview.currentPage().instance.data.batch.loading', 4000, '教材列表')
   await tab(0)
@@ -999,9 +1035,6 @@ async function run(page, base) {
   await page.click('#wx-ui-layer .wx-preview-image')
   await page.waitFor('!document.querySelector("#wx-ui-layer .wx-preview")', 4000, '关闭预览')
 
-  await page.goto(base + '#/pages/search/search?mode=match')
-  await page.waitFor('window.__preview.currentPage().instance.data.mode === "match"', 5000, '直达配书')
-  check('?mode=match 直达配书模式', (await count('#wx-body .match-row')) === 2)
   await page.goto(base + '#/pages/search/search?keyword=%E9%AB%98%E6%95%B0')
   await page.waitFor('document.querySelectorAll("#wx-body .result-item").length > 0', 5000, '直达搜索结果')
   check('?keyword=高数 直达搜索结果', (await data('.searchedKeyword')) === '高数')
@@ -1034,7 +1067,7 @@ async function run(page, base) {
   console.log('[热重载]')
   const hotDir = fs.mkdtempSync(path.join(os.tmpdir(), 'hust-preview-hot-'))
   copyProject(hotDir)
-  const hot = createServer({ root: hotDir, watch: true })
+  const hot = createServer({ root: hotDir, watch: true, memoryDb: true, silentApiLog: true })
   await new Promise(function (resolve, reject) {
     hot.server.once('error', reject)
     hot.server.listen(0, '127.0.0.1', resolve)

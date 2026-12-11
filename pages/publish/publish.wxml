@@ -1,5 +1,13 @@
 <!-- 发布：扫码快发 / 批量发教材 / 手动发布。扫码与手动共用同一张表单 -->
 <view class="page">
+  <view wx:if="{{!loggedIn}}" class="empty">
+    <image src="/images/empty/empty-publish.png" mode="aspectFit" />
+    <view class="empty-title">登录后即可发布闲置</view>
+    <view class="empty-desc">前往“我的”页登录账号，管理你的在售商品</view>
+    <button class="btn btn-primary" bindtap="onGoProfile">去登录</button>
+  </view>
+
+  <block wx:else>
   <view class="mode-tabs">
     <view class="mode-tab {{mode === 'scan' ? 'mode-tab-active' : ''}}" data-mode="scan" bindtap="onModeTap" hover-class="mode-tab-hover">扫码快发</view>
     <view class="mode-tab {{mode === 'batch' ? 'mode-tab-active' : ''}}" data-mode="batch" bindtap="onModeTap" hover-class="mode-tab-hover">批量发教材</view>
@@ -13,7 +21,7 @@
         <image class="scan-btn-icon" src="/images/icons/scan.png" mode="aspectFit" />
         <text>扫码识别 ISBN</text>
       </button>
-      <button class="btn btn-secondary scan-btn" bindtap="onSimulateTap" disabled="{{scanState === 'checking'}}">模拟扫码填入</button>
+      <button wx:if="{{isAdmin}}" class="btn btn-secondary scan-btn" bindtap="onSimulateTap" disabled="{{scanState === 'checking'}}">模拟扫码填入</button>
     </view>
     <view class="scan-hint">把教材封底的条形码放入取景框。没有条码的书可以直接手动发布。</view>
 
@@ -225,4 +233,5 @@
       <button class="btn btn-primary result-btn" bindtap="onGoSquare">回广场看看</button>
     </view>
   </view>
+  </block>
 </view>

@@ -1,5 +1,5 @@
 const dataService = require('../../services/dataService.js')
-const { CURRENT_USER_ID, MAJORS, GRADES, GOODS_STATUS } = require('../../data/constants.js')
+const { MAJORS, GRADES, GOODS_STATUS } = require('../../data/constants.js')
 const { toCards, FALLBACK_AVATAR } = require('../../utils/goodsView.js')
 const { toErrorMessage } = require('../../utils/error.js')
 
@@ -10,14 +10,23 @@ const EDIT_FIELDS = {
   qq: { title: '设置 QQ 号', type: 'number', maxlength: 12, placeholder: '发布商品时展示给买家' }
 }
 
+function emptyAuthForm() {
+  return { username: '', password: '', nickname: '' }
+}
+
 function toUserView(user) {
+  if (!user) return null
   return {
+    id: user.id || '',
+    username: user.username || '',
     nickname: user.nickname || '未命名',
     avatar: user.avatar || FALLBACK_AVATAR,
     wechat: user.wechat || '',
     qq: user.qq || '',
     major: user.major || '未设置',
     grade: user.grade || '未设置',
+    role: user.role || (user.isAdmin ? 'admin' : 'user'),
+    isAdmin: !!user.isAdmin,
     isVerified: !!user.isVerified
   }
 }
@@ -46,10 +55,15 @@ Page({
     editMaxlength: 30,
     editPlaceholder: '',
     editValue: '',
-    saving: false
+    saving: false,
+    showAuthSheet: false,
+    authMode: 'login',
+    authForm: emptyAuthForm(),
+    authError: '',
+    authSubmitting: false
   },
 
-  // 每次回到本页都重新拉取：发布、收藏、标记已出之后数字和列表要立刻对得上
+  // 每次回到本页都重新拉取：发布、收藏、标记已出或切换账号后数字和列表立刻对得上
   onShow() {
     this.load()
   },
@@ -61,43 +75,61 @@ Page({
   load() {
     const reqId = (this.reqId || 0) + 1
     this.reqId = reqId
-    const firstPaint = !this.data.user
+    const firstPaint = !this.hasLoaded
     this.setData({ loading: firstPaint, error: firstPaint ? '' : this.data.error })
 
     return dataService.init()
-      .then(() => Promise.all([
-        dataService.getUser(),
-        dataService.listGoods({ sellerId: CURRENT_USER_ID, status: 'all', sort: 'newest', pageSize: 200 }),
-        dataService.listFavorites()
-      ]))
-      .then((res) => {
+      .then(() => dataService.getUser())
+      .then((user) => {
         if (reqId !== this.reqId) return
-        const user = res[0] || {}
-        const onSale = []
-        const sold = []
-        toCards(res[1] ? res[1].items : []).forEach(function (card) {
-          ;(card.sold ? sold : onSale).push(card)
+        if (!user) {
+          this.hasLoaded = true
+          this.setData({
+            loading: false,
+            error: '',
+            user: null,
+            onSale: [],
+            sold: [],
+            favorites: [],
+            items: [],
+            onSaleCount: 0,
+            soldCount: 0,
+            favCount: 0
+          })
+          return
+        }
+        return Promise.all([
+          dataService.listGoods({ sellerId: user.id, status: 'all', sort: 'newest', pageSize: 200 }),
+          dataService.listFavorites()
+        ]).then((res) => {
+          if (reqId !== this.reqId) return
+          this.hasLoaded = true
+          const onSale = []
+          const sold = []
+          toCards(res[0] ? res[0].items : []).forEach(function (card) {
+            ;(card.sold ? sold : onSale).push(card)
+          })
+          const favorites = toCards(res[1])
+          this.setData({
+            loading: false,
+            error: '',
+            user: toUserView(user),
+            majorIndex: Math.max(0, MAJORS.indexOf(user.major)),
+            gradeIndex: Math.max(0, GRADES.indexOf(user.grade)),
+            onSale: onSale,
+            sold: sold,
+            favorites: favorites,
+            onSaleCount: onSale.length,
+            soldCount: sold.length,
+            favCount: favorites.length
+          })
+          this.applyTab()
         })
-        const favorites = toCards(res[2])
-        this.setData({
-          loading: false,
-          error: '',
-          user: toUserView(user),
-          majorIndex: Math.max(0, MAJORS.indexOf(user.major)),
-          gradeIndex: Math.max(0, GRADES.indexOf(user.grade)),
-          onSale: onSale,
-          sold: sold,
-          favorites: favorites,
-          onSaleCount: onSale.length,
-          soldCount: sold.length,
-          favCount: favorites.length
-        })
-        this.applyTab()
       })
       .catch((err) => {
         if (reqId !== this.reqId) return
         const message = toErrorMessage(err, '加载失败，请重试')
-        if (this.data.user) {
+        if (this.hasLoaded) {
           wx.showToast({ title: message, icon: 'none' })
           this.setData({ loading: false })
         } else {
@@ -116,6 +148,131 @@ Page({
   onRetry() {
     this.load()
   },
+
+  /* ---------- 隐藏调试手势：2 秒内连点头像 5 次切换普通/管理员演示账号 ---------- */
+
+  onAvatarTap() {
+    const now = Date.now()
+    const taps = (this.avatarTaps || []).filter(function (t) { return now - t <= 2000 })
+    taps.push(now)
+    this.avatarTaps = taps
+    if (taps.length < 5) return
+    this.avatarTaps = []
+    const nextRole = this.data.user && this.data.user.isAdmin ? 'user' : 'admin'
+    dataService.switchDemoRole(nextRole)
+      .then((user) => {
+        wx.showToast({ title: user.isAdmin ? '已切换为管理员' : '已切换为普通用户', icon: 'none' })
+        return this.load()
+      })
+      .catch((err) => wx.showToast({ title: toErrorMessage(err, '切换角色失败'), icon: 'none' }))
+  },
+
+  /* ---------- 登录 / 注册 / 退出 ---------- */
+
+  onOpenAuthSheet() {
+    this.setData({
+      showAuthSheet: true,
+      authMode: 'login',
+      authForm: emptyAuthForm(),
+      authError: ''
+    })
+  },
+
+  onCloseAuthSheet() {
+    if (this.data.authSubmitting) return
+    this.setData({ showAuthSheet: false, authError: '' })
+  },
+
+  onAuthModeTap(e) {
+    const mode = e.currentTarget.dataset.mode
+    if (mode === this.data.authMode) return
+    this.setData({ authMode: mode, authError: '' })
+  },
+
+  onAuthInput(e) {
+    const field = e.currentTarget.dataset.field
+    const update = { authError: '' }
+    update['authForm.' + field] = e.detail.value
+    this.setData(update)
+  },
+
+  onAuthSubmit() {
+    if (this.data.authSubmitting) return
+    const form = this.data.authForm
+    const username = String(form.username || '').trim()
+    const password = String(form.password || '')
+    const nickname = String(form.nickname || '').trim()
+    if (!username) {
+      this.setData({ authError: '请输入用户名' })
+      return
+    }
+    if (!password) {
+      this.setData({ authError: '请输入密码' })
+      return
+    }
+
+    this.setData({ authSubmitting: true, authError: '' })
+    const action = this.data.authMode === 'register'
+      ? dataService.register({ username: username, password: password, nickname: nickname })
+      : dataService.login(username, password)
+
+    action
+      .then((user) => {
+        this.setData({
+          authSubmitting: false,
+          showAuthSheet: false,
+          authForm: emptyAuthForm(),
+          authError: ''
+        })
+        wx.showToast({ title: user.isAdmin ? '管理员已登录' : '登录成功', icon: 'success' })
+        return this.load()
+      })
+      .catch((err) => {
+        this.setData({
+          authSubmitting: false,
+          authError: toErrorMessage(err, this.data.authMode === 'register' ? '注册失败，请重试' : '登录失败，请检查账号密码')
+        })
+      })
+  },
+
+  onWxLoginTap() {
+    if (this.data.authSubmitting) return
+    this.setData({ authSubmitting: true, authError: '' })
+    dataService.wxLogin()
+      .then(() => {
+        this.setData({ authSubmitting: false, showAuthSheet: false, authForm: emptyAuthForm() })
+        wx.showToast({ title: '登录成功', icon: 'success' })
+        return this.load()
+      })
+      .catch((err) => {
+        this.setData({ authSubmitting: false, authError: toErrorMessage(err, '微信登录失败') })
+      })
+  },
+
+  onLogoutTap() {
+    wx.showModal({
+      title: '退出登录',
+      content: '退出后需重新登录才能发布或管理商品，确定退出吗？',
+      confirmText: '退出登录',
+      confirmColor: '#EF4444',
+      success: (res) => {
+        if (!res.confirm) return
+        dataService.logout()
+          .then(() => {
+            this.setData({
+              authMode: 'login',
+              authForm: emptyAuthForm(),
+              authError: ''
+            })
+            wx.showToast({ title: '已退出登录', icon: 'none' })
+            return this.load()
+          })
+          .catch((err) => wx.showToast({ title: toErrorMessage(err, '退出失败'), icon: 'none' }))
+      }
+    })
+  },
+
+  /* ---------- 标签与跳转 ---------- */
 
   onTabTap(e) {
     const tab = e.currentTarget.dataset.tab
@@ -155,7 +312,7 @@ Page({
   onEditTap(e) {
     const field = e.currentTarget.dataset.field
     const config = EDIT_FIELDS[field]
-    if (!config) return
+    if (!config || !this.data.user) return
     this.setData({
       editField: field,
       editTitle: config.title,
@@ -226,7 +383,6 @@ Page({
         })
       })
       .catch((err) => {
-        // 保存失败时把选择器恢复成数据层里的真实值
         this.setData({
           majorIndex: Math.max(0, MAJORS.indexOf(this.data.user.major)),
           gradeIndex: Math.max(0, GRADES.indexOf(this.data.user.grade))
@@ -237,8 +393,6 @@ Page({
 
   /* ---------- 商品操作 ---------- */
 
-  // 同一件商品的操作在列表刷新完成前只执行一次。
-  // 不加锁的话，连点两次“取消收藏”会切换两次，把刚取消的收藏加回去。
   lock(id) {
     const locks = this.locks || (this.locks = {})
     if (locks[id]) return false

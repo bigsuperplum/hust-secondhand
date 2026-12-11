@@ -133,36 +133,6 @@
   margin-left: 16rpx;
 }
 
-/* ---------- 配书 ---------- */
-
-.match-card {
-  padding-bottom: 8rpx;
-}
-
-.match-books {
-  margin-top: 8rpx;
-  padding-top: 20rpx;
-  border-top: 1rpx solid var(--color-border);
-}
-
-.match-books-title {
-  margin-bottom: 16rpx;
-  font-size: 24rpx;
-  color: var(--color-text-muted);
-}
-
-.match-books-scroll {
-  white-space: nowrap;
-}
-
-.match-books-scroll .chip {
-  height: 56rpx;
-  margin-right: 12rpx;
-  padding: 0 24rpx;
-  background-color: #F1F3F6;
-  font-size: 24rpx;
-}
-
 /* ---------- 结果列表 ---------- */
 
 .result-list {

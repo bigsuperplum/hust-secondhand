@@ -217,7 +217,7 @@
       var mask = h('div', 'wx-modal-mask')
       var box = h('div', 'wx-modal wx-scan')
       box.appendChild(h('div', 'wx-modal-title', '扫码识别 ISBN'))
-      box.appendChild(h('div', 'wx-modal-content', '预览环境没有摄像头。直接输入教材封底的 13 位条码，或点“模拟扫码”选一个样例。'))
+      box.appendChild(h('div', 'wx-modal-content', '预览环境没有摄像头。直接输入教材封底的 13 位条码（管理员账号可使用页面上的“模拟扫码填入”）。'))
       var input = h('input', 'wx-scan-input')
       input.type = 'text'
       input.placeholder = '例：9787040396638'

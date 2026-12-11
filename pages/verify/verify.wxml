@@ -1,8 +1,8 @@
-<!-- 校园认证（演示）：邮箱 + 60 秒倒计时模拟验证码 -->
+<!-- 校园认证：校园邮箱 + 后端验证码校验与持久化 -->
 <view class="page">
   <view class="notice verify-notice">
     <image src="/images/icons/warning.png" mode="aspectFit" />
-    <text>黑客松演示认证，非真实校内核验。验证码不会发送到邮箱，而是直接显示在页面上；认证结果只保存在本机。</text>
+    <text>校园邮箱认证由后端生成并校验验证码；本地开发未配置发信服务时会在页面回显调试验证码，认证结果将保存在账号中。</text>
   </view>
 
   <view wx:if="{{loading}}" class="card section">
@@ -16,11 +16,18 @@
     <button class="btn btn-secondary" bindtap="onRetry">重新加载</button>
   </view>
 
+  <view wx:elif="{{!loggedIn}}" class="empty">
+    <image src="/images/empty/empty-list.png" mode="aspectFit" />
+    <view class="empty-title">请先登录账号</view>
+    <view class="empty-desc">登录后即可绑定校园邮箱并保存认证徽章</view>
+    <button class="btn btn-primary" bindtap="onGoProfile">去登录</button>
+  </view>
+
   <view wx:elif="{{verified}}" class="card section verified-card">
     <image class="verified-badge" src="/images/badge/badge-campus.png" mode="aspectFit" />
     <view class="verified-title">已通过校园认证</view>
     <view class="verified-email">{{campusEmail}}</view>
-    <view class="verified-note">认证徽章会显示在你之后发布的商品上。此结果为演示认证，仅保存在本机。</view>
+    <view class="verified-note">认证徽章会显示在你之后发布的商品上，认证状态已保存在当前账号中。</view>
   </view>
 
   <view wx:else class="card section">
@@ -33,17 +40,17 @@
       <text wx:if="{{errors.email}}" class="field-error">{{errors.email}}</text>
     </view>
 
-    <button class="btn btn-secondary btn-block" bindtap="onSendCode" disabled="{{countdown > 0}}">{{countdown > 0 ? countdown + ' 秒后可重新获取' : '获取验证码'}}</button>
+    <button class="btn btn-secondary btn-block" bindtap="onSendCode" disabled="{{countdown > 0 || sending}}">{{sending ? '发送中…' : (countdown > 0 ? countdown + ' 秒后可重新获取' : '获取验证码')}}</button>
 
-    <block wx:if="{{demoCode}}">
-      <view class="demo-code">
-        <text class="demo-code-label">演示验证码</text>
+    <block wx:if="{{codeSent}}">
+      <view wx:if="{{demoCode}}" class="demo-code">
+        <text class="demo-code-label">调试验证码</text>
         <text class="demo-code-num">{{demoCode}}</text>
-        <text class="demo-code-note">真实环境会发到邮箱，这里直接给出</text>
+        <text class="demo-code-note">已由后端生成并记录，本地未配发信服务时在此回显</text>
       </view>
       <view class="field verify-field">
         <text class="field-label field-label-required">验证码</text>
-        <input class="input {{errors.code ? 'input-error' : ''}}" type="number" value="{{code}}" placeholder="输入上面的 6 位数字" maxlength="6" bindinput="onCodeInput" bindconfirm="onVerify" />
+        <input class="input {{errors.code ? 'input-error' : ''}}" type="number" value="{{code}}" placeholder="输入 6 位数字验证码" maxlength="6" bindinput="onCodeInput" bindconfirm="onVerify" />
         <text wx:if="{{errors.code}}" class="field-error">{{errors.code}}</text>
       </view>
       <button class="btn btn-primary btn-block" bindtap="onVerify" disabled="{{verifying}}">{{verifying ? '验证中…' : '完成认证'}}</button>

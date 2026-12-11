@@ -1,105 +1,68 @@
-<!-- 搜索与配书：实时联想、历史、热门标签、按专业年级配书、结果筛选排序 -->
+<!-- 搜索：实时联想、历史、热门标签、结果筛选排序 -->
 <view class="page">
-  <view class="mode-tabs">
-    <view class="mode-tab {{mode === 'search' ? 'mode-tab-active' : ''}}" data-mode="search" bindtap="onModeTap" hover-class="mode-tab-hover">搜索</view>
-    <view class="mode-tab {{mode === 'match' ? 'mode-tab-active' : ''}}" data-mode="match" bindtap="onModeTap" hover-class="mode-tab-hover">专业配书</view>
+  <view class="search-box">
+    <image class="search-icon" src="/images/icons/search.png" mode="aspectFit" />
+    <input class="search-input" value="{{keyword}}" focus="{{focus}}" placeholder="书名 / 课程 / ISBN / 拼音首字母" placeholder-class="input-placeholder" confirm-type="search" bindinput="onInput" bindconfirm="onConfirm" />
+    <image wx:if="{{keyword}}" class="search-clear" src="/images/icons/close.png" mode="aspectFit" bindtap="onClearTap" />
   </view>
 
-  <block wx:if="{{mode === 'search'}}">
-    <view class="search-box">
-      <image class="search-icon" src="/images/icons/search.png" mode="aspectFit" />
-      <input class="search-input" value="{{keyword}}" focus="{{focus}}" placeholder="书名 / 课程 / ISBN / 拼音首字母" placeholder-class="input-placeholder" confirm-type="search" bindinput="onInput" bindconfirm="onConfirm" />
-      <image wx:if="{{keyword}}" class="search-clear" src="/images/icons/close.png" mode="aspectFit" bindtap="onClearTap" />
+  <!-- 未输入：历史 + 热门 -->
+  <block wx:if="{{view === 'idle'}}">
+    <view wx:if="{{history.length}}" class="card section">
+      <view class="section-head">
+        <text class="section-title">搜索历史</text>
+        <text class="section-action" bindtap="onClearHistory">清空</text>
+      </view>
+      <view class="tag-cloud">
+        <view class="chip" wx:for="{{history}}" wx:key="*this" data-keyword="{{item}}" bindtap="onKeywordTap" hover-class="chip-hover">{{item}}</view>
+      </view>
     </view>
+    <view class="card section">
+      <view class="section-title">热门搜索</view>
+      <view class="tag-cloud">
+        <view class="chip" wx:for="{{hotKeywords}}" wx:key="*this" data-keyword="{{item}}" bindtap="onKeywordTap" hover-class="chip-hover">{{item}}</view>
+      </view>
+    </view>
+    <view class="search-tip">支持拼音首字母：dw = 大学物理，gs = 高等数学</view>
+  </block>
 
-    <!-- 未输入：历史 + 热门 -->
-    <block wx:if="{{view === 'idle'}}">
-      <view wx:if="{{history.length}}" class="card section">
-        <view class="section-head">
-          <text class="section-title">搜索历史</text>
-          <text class="section-action" bindtap="onClearHistory">清空</text>
-        </view>
-        <view class="tag-cloud">
-          <view class="chip" wx:for="{{history}}" wx:key="*this" data-keyword="{{item}}" bindtap="onKeywordTap" hover-class="chip-hover">{{item}}</view>
-        </view>
-      </view>
-      <view class="card section">
-        <view class="section-title">热门搜索</view>
-        <view class="tag-cloud">
-          <view class="chip" wx:for="{{hotKeywords}}" wx:key="*this" data-keyword="{{item}}" bindtap="onKeywordTap" hover-class="chip-hover">{{item}}</view>
-        </view>
-      </view>
-      <view class="search-tip">支持拼音首字母：dw = 大学物理，gs = 高等数学</view>
-    </block>
-
-    <!-- 输入中：实时联想 -->
-    <block wx:elif="{{view === 'suggest'}}">
-      <view wx:if="{{suggesting}}" class="list-foot">正在查找…</view>
-      <view wx:elif="{{!suggestTextbooks.length && !suggestGoods.length}}" class="empty">
-        <image src="/images/empty/empty-search.png" mode="aspectFit" />
-        <view class="empty-title">没有找到“{{keyword}}”相关的教材或商品</view>
-        <view class="empty-desc">换个说法试试，比如“大物”“gs”或直接输入 ISBN</view>
-      </view>
-      <block wx:else>
-        <view wx:if="{{suggestTextbooks.length}}" class="card section">
-          <view class="section-title">教材</view>
-          <view class="suggest-row" wx:for="{{suggestTextbooks}}" wx:key="id" data-keyword="{{item.title}}" bindtap="onKeywordTap" hover-class="suggest-row-hover">
-            <image class="suggest-cover" src="{{item.cover}}" mode="aspectFill" />
-            <view class="suggest-info">
-              <view class="suggest-title">{{item.title}}</view>
-              <view class="suggest-sub">{{item.edition}} · {{item.publisher}}</view>
-            </view>
-            <text class="suggest-price">参考价 ¥{{item.referencePriceText}}</text>
+  <!-- 输入中：实时联想 -->
+  <block wx:elif="{{view === 'suggest'}}">
+    <view wx:if="{{suggesting}}" class="list-foot">正在查找…</view>
+    <view wx:elif="{{!suggestTextbooks.length && !suggestGoods.length}}" class="empty">
+      <image src="/images/empty/empty-search.png" mode="aspectFit" />
+      <view class="empty-title">没有找到“{{keyword}}”相关的教材或商品</view>
+      <view class="empty-desc">换个说法试试，比如“大物”“gs”或直接输入 ISBN</view>
+    </view>
+    <block wx:else>
+      <view wx:if="{{suggestTextbooks.length}}" class="card section">
+        <view class="section-title">教材</view>
+        <view class="suggest-row" wx:for="{{suggestTextbooks}}" wx:key="id" data-keyword="{{item.title}}" bindtap="onKeywordTap" hover-class="suggest-row-hover">
+          <image class="suggest-cover" src="{{item.cover}}" mode="aspectFill" />
+          <view class="suggest-info">
+            <view class="suggest-title">{{item.title}}</view>
+            <view class="suggest-sub">{{item.edition}} · {{item.publisher}}</view>
           </view>
+          <text class="suggest-price">参考价 ¥{{item.referencePriceText}}</text>
         </view>
-        <view wx:if="{{suggestGoods.length}}" class="card section">
-          <view class="section-title">商品</view>
-          <view class="suggest-row" wx:for="{{suggestGoods}}" wx:key="id" data-id="{{item.id}}" bindtap="onGoodsTap" hover-class="suggest-row-hover">
-            <image class="suggest-cover" src="{{item.image}}" mode="aspectFill" />
-            <view class="suggest-info">
-              <view class="suggest-title">{{item.title}}</view>
-              <view class="suggest-sub">{{item.district}} · {{item.condition}} · {{item.timeText}}</view>
-            </view>
-            <text class="price suggest-goods-price"><text class="price-symbol">¥</text>{{item.priceText}}</text>
+      </view>
+      <view wx:if="{{suggestGoods.length}}" class="card section">
+        <view class="section-title">商品</view>
+        <view class="suggest-row" wx:for="{{suggestGoods}}" wx:key="id" data-id="{{item.id}}" bindtap="onGoodsTap" hover-class="suggest-row-hover">
+          <image class="suggest-cover" src="{{item.image}}" mode="aspectFill" />
+          <view class="suggest-info">
+            <view class="suggest-title">{{item.title}}</view>
+            <view class="suggest-sub">{{item.district}} · {{item.condition}} · {{item.timeText}}</view>
           </view>
+          <text class="price suggest-goods-price"><text class="price-symbol">¥</text>{{item.priceText}}</text>
         </view>
-        <view class="list-foot">按回车查看全部结果</view>
-      </block>
+      </view>
+      <view class="list-foot">按回车查看全部结果</view>
     </block>
   </block>
 
-  <!-- 配书：专业 + 年级 -->
-  <block wx:if="{{mode === 'match'}}">
-    <view class="card section match-card">
-      <view class="match-row">
-        <text class="match-label">专业</text>
-        <picker class="match-picker" mode="selector" range="{{majors}}" value="{{majorIndex}}" bindchange="onMajorChange">
-          <view class="match-select">
-            <text class="match-select-text">{{majors[majorIndex]}}</text>
-            <image src="/images/icons/chevron-down.png" mode="aspectFit" />
-          </view>
-        </picker>
-      </view>
-      <view class="match-row">
-        <text class="match-label">年级</text>
-        <picker class="match-picker" mode="selector" range="{{grades}}" value="{{gradeIndex}}" bindchange="onGradeChange">
-          <view class="match-select">
-            <text class="match-select-text">{{grades[gradeIndex]}}</text>
-            <image src="/images/icons/chevron-down.png" mode="aspectFit" />
-          </view>
-        </picker>
-      </view>
-      <view wx:if="{{matchTextbooks.length}}" class="match-books">
-        <view class="match-books-title">该专业该年级用到的教材（{{matchTextbooks.length}} 本），点击按书名搜索</view>
-        <scroll-view class="match-books-scroll" scroll-x>
-          <view class="chip" wx:for="{{matchTextbooks}}" wx:key="id" data-keyword="{{item.title}}" bindtap="onKeywordTap" hover-class="chip-hover">{{item.title}}</view>
-        </scroll-view>
-      </view>
-    </view>
-  </block>
-
-  <!-- 结果：两种模式共用 -->
-  <block wx:if="{{view === 'result'}}">
+  <!-- 搜索结果 -->
+  <block wx:elif="{{view === 'result'}}">
     <view class="filters card">
       <view class="filter-row">
         <text class="filter-label">片区</text>
@@ -137,8 +100,8 @@
 
     <view wx:elif="{{!items.length}}" class="empty">
       <image src="/images/empty/empty-search.png" mode="aspectFit" />
-      <view class="empty-title">{{mode === 'match' ? '这个组合暂时没有在售教材' : '没有找到“' + searchedKeyword + '”相关的商品'}}</view>
-      <view class="empty-desc">{{mode === 'match' ? '换个专业或年级，或者去广场逛逛' : '试试更短的关键词，或用拼音首字母（dw、gs）'}}</view>
+      <view class="empty-title">没有找到“{{searchedKeyword}}”相关的商品</view>
+      <view class="empty-desc">试试更短的关键词，或用拼音首字母（dw、gs）</view>
       <button wx:if="{{hasFilter}}" class="btn btn-secondary" bindtap="onResetFilters">清空筛选</button>
       <button wx:else class="btn btn-primary" bindtap="onGoSquare">去广场看看</button>
     </view>

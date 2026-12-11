@@ -1,6 +1,6 @@
 const dataService = require('../../services/dataService.js')
 const {
-  CATEGORIES, DISTRICTS, CONDITIONS, PICKUP_NOTES, MAJORS, GRADES, MAX_GOODS_IMAGES, CURRENT_USER_ID
+  CATEGORIES, DISTRICTS, CONDITIONS, PICKUP_NOTES, MAJORS, GRADES, MAX_GOODS_IMAGES
 } = require('../../data/constants.js')
 const { formatPrice, formatIsbn } = require('../../utils/format.js')
 const { normalizeIsbn } = require('../../utils/isbn.js')
@@ -10,14 +10,6 @@ const CATEGORY_LIST = CATEGORIES.filter(function (name) { return name !== '全�
 const DISTRICT_LIST = DISTRICTS.filter(function (name) { return name !== '全部' })
 const DEFAULT_COVER = '/images/goods/box.png'
 const DEFAULT_CONDITION_INDEX = Math.max(0, CONDITIONS.indexOf('九成新'))
-
-// 模拟扫码用的样例：两个已收录、一个有效但未收录、一个不是 ISBN
-const SAMPLE_CODES = [
-  { label: '已收录：高等数学（上册）', code: '9787040396638' },
-  { label: '已收录：数据结构（C语言版）', code: '9787115379504' },
-  { label: '未收录：一本教材库里没有的书', code: '9787302726746' },
-  { label: '无效：不是 ISBN 的商品条码', code: '6921168509256' }
-]
 
 function emptyForm() {
   return {
@@ -82,6 +74,8 @@ function persist(path) {
 
 Page({
   data: {
+    loggedIn: true,
+    isAdmin: false,
     mode: 'scan',
     categoryList: CATEGORY_LIST,
     districtList: DISTRICT_LIST,
@@ -116,22 +110,54 @@ Page({
   onLoad() {
     this.batchReqId = 0
     this.ready = false
+    this.userId = ''
     this.listed = {}
+    this.syncUser(true)
+  },
+
+  // 切换账号、管理员身份或登出后切回发布 tab，立刻更新权限与在售教材标记
+  onShow() {
+    if (this.ready) this.syncUser(false)
+  },
+
+  syncUser(initial) {
     dataService.init()
-      .then(() => Promise.all([dataService.getUser(), this.fetchListed()]))
-      .then((res) => {
-        const user = res[0] || {}
+      .then(() => dataService.getUser())
+      .then((user) => {
+        const prevUserId = this.userId
+        const nextUserId = user ? user.id : ''
+        const changed = initial || prevUserId !== nextUserId
+        this.userId = nextUserId
         this.ready = true
-        this.setData({
-          'batch.majorIndex': Math.max(0, MAJORS.indexOf(user.major)),
-          'batch.gradeIndex': Math.max(0, GRADES.indexOf(user.grade))
+
+        const update = {
+          loggedIn: !!user,
+          isAdmin: !!(user && user.isAdmin)
+        }
+        if (user && changed) {
+          update['batch.majorIndex'] = Math.max(0, MAJORS.indexOf(user.major))
+          update['batch.gradeIndex'] = Math.max(0, GRADES.indexOf(user.grade))
+        }
+        this.setData(update)
+
+        if (!user) {
+          this.listed = {}
+          return
+        }
+        return this.fetchListed().then(() => {
+          if (this.data.mode === 'batch' && (changed || !this.data.batch.books.length)) {
+            this.loadBatchBooks()
+          }
         })
-        if (this.data.mode === 'batch') this.loadBatchBooks()
       })
       .catch((err) => {
         this.ready = true
         wx.showToast({ title: toErrorMessage(err, '初始化失败'), icon: 'none' })
       })
+  },
+
+  onGoProfile() {
+    wx.switchTab({ url: '/pages/profile/profile' })
   },
 
   onUnload() {
@@ -172,11 +198,18 @@ Page({
       })
   },
 
-  // 开发工具里没有摄像头也能演示：选一个样例条码走同一套识别逻辑
+  // 仅管理员可用：从后端获取样例条码，走与真实扫码相同的识别逻辑
   onSimulateTap() {
-    if (this.data.scanState === 'checking') return
-    wx.showActionSheet({ itemList: SAMPLE_CODES.map(function (item) { return item.label }) })
-      .then((res) => this.handleCode(SAMPLE_CODES[res.tapIndex].code))
+    if (!this.data.isAdmin || this.data.scanState === 'checking') return
+    dataService.getAdminSampleIsbns()
+      .then((samples) => {
+        if (!samples || !samples.length) {
+          wx.showToast({ title: '暂无模拟扫码样例', icon: 'none' })
+          return
+        }
+        return wx.showActionSheet({ itemList: samples.map(function (item) { return item.label }) })
+          .then((res) => this.handleCode(samples[res.tapIndex].code))
+      })
       .catch((err) => {
         if (!isCancelError(err)) {
           wx.showToast({ title: toErrorMessage(err, '无法打开模拟扫码'), icon: 'none' })
@@ -419,7 +452,11 @@ Page({
 
   // 当前用户已在售的教材键集合：{ 'id:<textbookId>': true, 'isbn:<isbn13>': true }
   fetchListed() {
-    return dataService.listGoods({ sellerId: CURRENT_USER_ID, status: 'on_sale', pageSize: 200 })
+    if (!this.userId) {
+      this.listed = {}
+      return Promise.resolve({})
+    }
+    return dataService.listGoods({ sellerId: this.userId, status: 'on_sale', pageSize: 200 })
       .then((res) => {
         const keys = {}
         ;(res.items || []).forEach(function (goods) {

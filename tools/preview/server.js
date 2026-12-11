@@ -13,6 +13,7 @@ const path = require('path')
 const crypto = require('crypto')
 const wxml = require('./wxml.js')
 const wxss = require('./wxss.js')
+const { createApiApp } = require('../../server/app.js')
 
 const ROOT = path.resolve(__dirname, '..', '..')
 const RUNTIME_DIR = path.join(__dirname, 'runtime')
@@ -23,8 +24,8 @@ const IMAGE_MIME = {
   '.webp': 'image/webp', '.svg': 'image/svg+xml', '.ico': 'image/x-icon',
   '.mp3': 'audio/mpeg', '.mp4': 'video/mp4', '.woff2': 'font/woff2'
 }
-// 这些目录里的改动不触发刷新（预览器自己的文件、截图、无关的临时目录）
-const IGNORED = ['node_modules', '.git', 'tools/preview', '.tmp_isbn']
+// 这些目录里的改动不触发刷新（预览器自己的文件、后端持久化数据、无关的临时目录）
+const IGNORED = ['node_modules', '.git', 'tools/preview', '.tmp_isbn', 'server']
 
 /* ---------- 读取与打包 ---------- */
 
@@ -179,7 +180,8 @@ function build(root) {
   const payload = {
     app: app,
     pages: pages,
-    sampleImages: pickSamples(base)
+    sampleImages: pickSamples(base),
+    apiBase: ''
   }
   const data = JSON.stringify(payload)
   const js = [
@@ -234,6 +236,16 @@ function createServer(options) {
   const base = opts.root || ROOT
   let state = build(base)
   const clients = new Set()
+  const api = opts.api === false
+    ? null
+    : createApiApp({
+      dbPath: opts.dbPath,
+      memoryOnly: opts.memoryDb !== undefined ? !!opts.memoryDb : base !== ROOT,
+      debugMode: true,
+      allowDevReset: true,
+      verifyCooldownMs: opts.verifyCooldownMs,
+      silentLog: opts.silentApiLog !== undefined ? !!opts.silentApiLog : base !== ROOT
+    })
 
   const broadcast = function (event, data) {
     const msg = 'event: ' + event + '\ndata: ' + JSON.stringify(data) + '\n\n'
@@ -280,16 +292,11 @@ function createServer(options) {
   keepAlive.unref()
 
   const server = http.createServer(function (req, res) {
-    const headOnly = req.method === 'HEAD'
-    if (req.method !== 'GET' && !headOnly) {
-      send(res, 405, 'text/plain; charset=utf-8', 'Method Not Allowed', headOnly)
-      return
-    }
     // 只接受本机地址，防止别的网站通过 DNS 重绑定访问这个服务
     const host = String(req.headers.host || '').replace(/:\d+$/, '').replace(/^\[|\]$/g, '').toLowerCase()
     const local = host === 'localhost' || host === '127.0.0.1' || host === '::1' || host === ''
     if (!local && opts.allowAnyHost !== true) {
-      send(res, 403, 'text/plain; charset=utf-8', 'Forbidden', headOnly)
+      send(res, 403, 'text/plain; charset=utf-8', 'Forbidden', req.method === 'HEAD')
       return
     }
 
@@ -297,11 +304,22 @@ function createServer(options) {
     try {
       pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname)
     } catch (err) {
-      send(res, 400, 'text/plain; charset=utf-8', 'Bad Request', headOnly)
+      send(res, 400, 'text/plain; charset=utf-8', 'Bad Request', req.method === 'HEAD')
       return
     }
     if (pathname.indexOf('\0') >= 0) {
-      send(res, 400, 'text/plain; charset=utf-8', 'Bad Request', headOnly)
+      send(res, 400, 'text/plain; charset=utf-8', 'Bad Request', req.method === 'HEAD')
+      return
+    }
+
+    if (api && (pathname === '/api' || pathname.indexOf('/api/') === 0)) {
+      api.handle(req, res)
+      return
+    }
+
+    const headOnly = req.method === 'HEAD'
+    if (req.method !== 'GET' && !headOnly) {
+      send(res, 405, 'text/plain; charset=utf-8', 'Method Not Allowed', headOnly)
       return
     }
 
@@ -376,7 +394,7 @@ function createServer(options) {
     clients.clear()
   })
 
-  return { server: server, rebuild: rebuild, state: function () { return state } }
+  return { server: server, rebuild: rebuild, state: function () { return state }, api: api }
 }
 
 function parseArgs(argv) {

@@ -275,7 +275,12 @@
         case 'type':
           if (tag === 'input') {
             if (value === 'number' || value === 'digit') el.setAttribute('inputmode', 'decimal'); else el.removeAttribute('inputmode')
-            el.type = value === 'number' ? 'text' : (value || 'text')
+            if (!attrs.password) el.type = value === 'number' ? 'text' : (value || 'text')
+          }
+          break
+        case 'password':
+          if (tag === 'input') {
+            el.type = value ? 'password' : (attrs.type === 'number' ? 'text' : (attrs.type || 'text'))
           }
           break
         case 'disabled':

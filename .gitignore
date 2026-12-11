@@ -4,6 +4,7 @@ project.private.config.json
 # Generated preview / temp files
 tools/_contact_sheet.png
 .tmp_isbn/
+server/data/
 
 # Node / build / coverage
 node_modules/

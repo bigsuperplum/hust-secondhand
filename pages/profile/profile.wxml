@@ -1,4 +1,4 @@
-<!-- 我的：个人信息、默认联系方式、校园认证入口、我发布的 / 我收藏的 -->
+<!-- 我的：账号登录与切换、个人信息、默认联系方式、校园认证入口、我发布的 / 我收藏的 -->
 <view class="page">
   <view wx:if="{{loading}}" class="profile-loading">
     <view class="card section head-skeleton">
@@ -16,18 +16,52 @@
     <button class="btn btn-secondary" bindtap="onRetry">重新加载</button>
   </view>
 
+  <!-- 未登录：登录 / 注册卡片 -->
+  <view wx:elif="{{!user}}" class="card section auth-card">
+    <view class="auth-tabs">
+      <view class="auth-tab {{authMode === 'login' ? 'auth-tab-active' : ''}}" data-mode="login" bindtap="onAuthModeTap">账号登录</view>
+      <view class="auth-tab {{authMode === 'register' ? 'auth-tab-active' : ''}}" data-mode="register" bindtap="onAuthModeTap">注册账号</view>
+    </view>
+
+    <view class="field auth-field">
+      <text class="field-label field-label-required">用户名</text>
+      <input class="input" value="{{authForm.username}}" placeholder="3-20 位字母、数字或下划线" maxlength="20" data-field="username" bindinput="onAuthInput" />
+    </view>
+
+    <view class="field auth-field">
+      <text class="field-label field-label-required">密码</text>
+      <input class="input" password="{{true}}" value="{{authForm.password}}" placeholder="至少 6 位密码" maxlength="64" data-field="password" bindinput="onAuthInput" bindconfirm="onAuthSubmit" />
+    </view>
+
+    <view wx:if="{{authMode === 'register'}}" class="field auth-field">
+      <text class="field-label">昵称（选填）</text>
+      <input class="input" value="{{authForm.nickname}}" placeholder="别人看到的名字，留空则用用户名" maxlength="16" data-field="nickname" bindinput="onAuthInput" bindconfirm="onAuthSubmit" />
+    </view>
+
+    <view wx:if="{{authError}}" class="field-error auth-error">{{authError}}</view>
+
+    <button class="btn btn-primary btn-block auth-submit" bindtap="onAuthSubmit" disabled="{{authSubmitting}}">{{authSubmitting ? '处理中…' : (authMode === 'register' ? '注册并登录' : '登录')}}</button>
+    <button class="btn btn-secondary btn-block auth-wx" bindtap="onWxLoginTap" disabled="{{authSubmitting}}">微信一键登录</button>
+
+    <view class="auth-hint">演示账号：普通用户 xiaolin / 123456 · 管理员 admin / admin123</view>
+  </view>
+
+  <!-- 已登录 -->
   <block wx:else>
     <view class="card section profile-head">
-      <image class="avatar profile-avatar" src="{{user.avatar}}" mode="aspectFill" />
+      <image class="avatar profile-avatar" src="{{user.avatar}}" mode="aspectFill" bindtap="onAvatarTap" />
       <view class="profile-info">
         <view class="profile-name-row">
           <text class="profile-name">{{user.nickname}}</text>
+          <view wx:if="{{user.isAdmin}}" class="badge-admin">
+            <text>管理员</text>
+          </view>
           <view wx:if="{{user.isVerified}}" class="badge-verified">
             <image src="/images/icons/shield.png" mode="aspectFit" />
             <text>已认证</text>
           </view>
         </view>
-        <view class="profile-sub">{{user.major}} · {{user.grade}}</view>
+        <view class="profile-sub">{{user.username ? '@' + user.username + ' · ' : ''}}{{user.major}} · {{user.grade}}</view>
       </view>
     </view>
 
@@ -86,6 +120,16 @@
         <text class="cell-value {{user.isVerified ? 'cell-verified' : ''}}">{{user.isVerified ? '已认证' : '去认证'}}</text>
         <image class="cell-arrow" src="/images/icons/arrow-right.png" mode="aspectFit" />
       </navigator>
+      <view class="cell" bindtap="onOpenAuthSheet" hover-class="cell-hover">
+        <text class="cell-title">切换账号</text>
+        <text class="cell-value">{{user.username || '登录 / 注册'}}</text>
+        <image class="cell-arrow" src="/images/icons/arrow-right.png" mode="aspectFit" />
+      </view>
+      <view class="cell" bindtap="onLogoutTap" hover-class="cell-hover">
+        <text class="cell-title cell-danger">退出登录</text>
+        <text class="cell-value"></text>
+        <image class="cell-arrow" src="/images/icons/arrow-right.png" mode="aspectFit" />
+      </view>
     </view>
 
     <view class="mode-tabs">
@@ -169,6 +213,34 @@
     <view class="edit-actions">
       <button class="btn btn-ghost edit-btn" bindtap="onEditCancel" disabled="{{saving}}">取消</button>
       <button class="btn btn-primary edit-btn" bindtap="onEditSave" disabled="{{saving}}">{{saving ? '保存中…' : '保存'}}</button>
+    </view>
+  </view>
+
+  <!-- 切换账号 / 注册弹层 -->
+  <view wx:if="{{showAuthSheet}}" class="mask" bindtap="onCloseAuthSheet"></view>
+  <view wx:if="{{showAuthSheet}}" class="sheet auth-sheet">
+    <view class="sheet-title">{{authMode === 'register' ? '注册新账号' : '切换账号'}}</view>
+    <view class="auth-tabs auth-sheet-tabs">
+      <view class="auth-tab {{authMode === 'login' ? 'auth-tab-active' : ''}}" data-mode="login" bindtap="onAuthModeTap">账号登录</view>
+      <view class="auth-tab {{authMode === 'register' ? 'auth-tab-active' : ''}}" data-mode="register" bindtap="onAuthModeTap">注册账号</view>
+    </view>
+    <view class="field auth-field">
+      <text class="field-label field-label-required">用户名</text>
+      <input class="input" value="{{authForm.username}}" placeholder="例：xiaolin 或 admin" maxlength="20" data-field="username" bindinput="onAuthInput" />
+    </view>
+    <view class="field auth-field">
+      <text class="field-label field-label-required">密码</text>
+      <input class="input" password="{{true}}" value="{{authForm.password}}" placeholder="输入密码" maxlength="64" data-field="password" bindinput="onAuthInput" bindconfirm="onAuthSubmit" />
+    </view>
+    <view wx:if="{{authMode === 'register'}}" class="field auth-field">
+      <text class="field-label">昵称（选填）</text>
+      <input class="input" value="{{authForm.nickname}}" placeholder="别人看到的名字" maxlength="16" data-field="nickname" bindinput="onAuthInput" bindconfirm="onAuthSubmit" />
+    </view>
+    <view wx:if="{{authError}}" class="field-error auth-error">{{authError}}</view>
+    <view class="auth-hint">演示账号：xiaolin / 123456（普通） · admin / admin123（管理员）</view>
+    <view class="edit-actions">
+      <button class="btn btn-ghost edit-btn" bindtap="onCloseAuthSheet" disabled="{{authSubmitting}}">取消</button>
+      <button class="btn btn-primary edit-btn" bindtap="onAuthSubmit" disabled="{{authSubmitting}}">{{authSubmitting ? '处理中…' : (authMode === 'register' ? '注册并登录' : '登录')}}</button>
     </view>
   </view>
 </view>

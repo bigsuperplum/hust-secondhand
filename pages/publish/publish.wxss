@@ -17,8 +17,8 @@
   font-size: 28rpx;
 }
 
-.scan-btn:first-child {
-  margin-right: 16rpx;
+.scan-btn + .scan-btn {
+  margin-left: 16rpx;
 }
 
 .scan-btn-icon {

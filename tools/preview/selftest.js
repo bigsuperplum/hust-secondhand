@@ -206,11 +206,14 @@ async function testProject() {
   check('脚本包在沙箱里执行无异常', bundleError === '', bundleError)
 
   console.log('[HTTP 服务]')
-  const preview = createServer({ watch: false })
+  const preview = createServer({ watch: false, memoryDb: true, silentApiLog: true })
   const port = await listen(preview.server)
   try {
     const page = await request(port, '/')
     check('首页返回 HTML', page.status === 200 && /text\/html/.test(page.headers['content-type']) && page.body.toString('utf8').indexOf('wx-phone') >= 0)
+    const health = await request(port, '/api/health')
+    const healthJson = JSON.parse(health.body.toString('utf8'))
+    check('挂载的后端健康检查返回 200', health.status === 200 && healthJson.ok === true && healthJson.mode === 'server')
     const bundle = await request(port, '/__preview/bundle.js')
     check('脚本包返回 JS', bundle.status === 200 && /javascript/.test(bundle.headers['content-type']) && bundle.body.length > 10000)
     check('脚本包不缓存', bundle.headers['cache-control'] === 'no-store')

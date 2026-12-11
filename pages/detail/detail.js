@@ -1,5 +1,5 @@
 const dataService = require('../../services/dataService.js')
-const { CURRENT_USER_ID, GOODS_STATUS } = require('../../data/constants.js')
+const { GOODS_STATUS } = require('../../data/constants.js')
 const { toDetail } = require('../../utils/goodsView.js')
 const { toErrorMessage } = require('../../utils/error.js')
 
@@ -45,11 +45,12 @@ Page({
     this.setData({ loading: !this.data.goods })
 
     dataService.init()
-      .then(() => Promise.all([dataService.getGoods(this.id), dataService.isFavorite(this.id)]))
+      .then(() => Promise.all([dataService.getGoods(this.id), dataService.isFavorite(this.id), dataService.getUser()]))
       .then((res) => {
         if (reqId !== this.reqId) return
         const goods = res[0]
         const favorited = res[1]
+        const user = res[2]
         if (!goods) {
           this.setData({ loading: false, error: '', goods: null, favorited: false, isMine: false })
           return
@@ -59,7 +60,7 @@ Page({
           error: '',
           goods: toDetail(goods),
           favorited: !!favorited,
-          isMine: goods.sellerId === CURRENT_USER_ID
+          isMine: !!(user && goods.sellerId === user.id)
         })
       })
       .catch((err) => {

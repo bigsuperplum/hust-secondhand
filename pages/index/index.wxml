@@ -1,13 +1,9 @@
-<!-- 首页：广场。搜索入口 + 专业配书入口 + 筛选 + 双列瀑布流 -->
+<!-- 首页：广场。搜索入口 + 筛选 + 双列瀑布流 -->
 <view class="page">
   <view class="top">
     <navigator class="search-entry" url="/pages/search/search" hover-class="search-entry-hover">
       <image class="search-entry-icon" src="/images/icons/search.png" mode="aspectFit" />
       <text class="search-entry-text">搜教材、数码、日用，支持 dw / gs</text>
-    </navigator>
-    <navigator class="match-entry" url="/pages/search/search?mode=match" hover-class="match-entry-hover">
-      <image class="match-entry-icon" src="/images/icons/graduation.png" mode="aspectFit" />
-      <text>专业配书</text>
     </navigator>
   </view>
 

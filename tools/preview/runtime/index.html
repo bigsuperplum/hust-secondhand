@@ -213,6 +213,7 @@
     <div id="dev-actions">
       <button type="button" id="dev-refresh">刷新页面</button>
       <button type="button" id="dev-pull">触发下拉刷新</button>
+      <button type="button" id="dev-role">切换管理员 / 普通用户</button>
       <button type="button" id="dev-reset">重置演示数据</button>
     </div>
     <div id="dev-status"></div>
@@ -220,13 +221,13 @@
     <h2>运行错误</h2>
     <ul id="dev-errors"><li class="ok">暂无</li></ul>
 
-    <h2>预览环境里不一样的地方</h2>
+    <h2>预览环境说明</h2>
     <ul class="notes">
-      <li>扫码没有摄像头：点“扫码识别 ISBN”后直接输入条码，或用页面上的“模拟扫码填入”。</li>
-      <li>选图用电脑里的图片或内置示例图，压缩步骤直接跳过。</li>
-      <li>转发按钮只弹出一张卡片，不会真的转发。</li>
-      <li>下拉刷新在触摸屏上按住页面顶部往下拖，或点上面的“触发下拉刷新”。</li>
-      <li>数据存在浏览器的 localStorage 里，刷新不丢；点“重置演示数据”恢复初始状态。</li>
+      <li>已挂载真实 Node.js 后端（<code>/api/*</code>），用户登录注册、权限校验、校园认证、商品与收藏均持久化到服务端。</li>
+      <li>演示账号：普通用户 <code>xiaolin / 123456</code>，管理员 <code>admin / admin123</code>；也可点上方按钮快速切换角色。</li>
+      <li>“模拟扫码填入”仅管理员可见；普通用户点“扫码识别 ISBN”后可直接输入 13 位条码。</li>
+      <li>选图用电脑里的图片或内置示例图，压缩步骤直接跳过；转发按钮只弹出卡片。</li>
+      <li>点“重置演示数据”会同时清空本地会话与后端演示库，恢复初始状态。</li>
     </ul>
   </aside>
 
@@ -296,6 +297,24 @@
       document.getElementById('dev-refresh').addEventListener('click', function () { window.location.reload() })
       document.getElementById('dev-pull').addEventListener('click', function () { window.wx.startPullDownRefresh() })
       document.getElementById('dev-reset').addEventListener('click', function () { P.resetStore() })
+      document.getElementById('dev-role').addEventListener('click', function () {
+        var ds
+        try { ds = B.require('services/dataService.js') } catch (err) { return }
+        ds.getUser().then(function (user) {
+          var next = user && user.isAdmin ? 'user' : 'admin'
+          return ds.switchDemoRole(next)
+        }).then(function (user) {
+          var roleBtn = document.getElementById('dev-role')
+          roleBtn.textContent = user && user.isAdmin ? '当前：管理员（切回普通）' : '当前：普通用户（切管理员）'
+          var page = P.currentPage()
+          if (page && page.instance && typeof page.instance.onShow === 'function') {
+            page.instance.onShow()
+          }
+          window.wx.showToast({ title: user && user.isAdmin ? '已切换为管理员' : '已切换为普通用户', icon: 'none' })
+        }).catch(function (err) {
+          window.wx.showToast({ title: (err && err.message) || '切换角色失败', icon: 'none' })
+        })
+      })
 
       // 窄屏时等比缩小手机框
       var phone = document.getElementById('wx-phone')

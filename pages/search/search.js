@@ -1,5 +1,5 @@
 const dataService = require('../../services/dataService.js')
-const { DISTRICTS, CATEGORIES, SORT_OPTIONS, MAJORS, GRADES, HOT_KEYWORDS } = require('../../data/constants.js')
+const { DISTRICTS, CATEGORIES, SORT_OPTIONS, HOT_KEYWORDS } = require('../../data/constants.js')
 const { toCards } = require('../../utils/goodsView.js')
 const { formatPrice } = require('../../utils/format.js')
 const { debounce } = require('../../utils/debounce.js')
@@ -7,13 +7,6 @@ const { toErrorMessage } = require('../../utils/error.js')
 
 const PAGE_SIZE = 10
 const SUGGEST_DEBOUNCE_MS = 250
-
-// 配书模式下没有关键词，“综合排序”和“最新发布”结果一样，不展示
-function sortOptionsFor(mode) {
-  return mode === 'match'
-    ? SORT_OPTIONS.filter(function (option) { return option.key !== 'relevance' })
-    : SORT_OPTIONS
-}
 
 function toTextbookRows(list) {
   return (list || []).map(function (book) {
@@ -23,7 +16,6 @@ function toTextbookRows(list) {
 
 Page({
   data: {
-    mode: 'search',
     // idle：未输入；suggest：输入中；result：结果列表
     view: 'idle',
     keyword: '',
@@ -34,11 +26,6 @@ Page({
     suggesting: false,
     suggestTextbooks: [],
     suggestGoods: [],
-    majors: MAJORS,
-    grades: GRADES,
-    majorIndex: 0,
-    gradeIndex: 0,
-    matchTextbooks: [],
     districts: DISTRICTS,
     categories: CATEGORIES,
     sortOptions: SORT_OPTIONS,
@@ -64,29 +51,16 @@ Page({
     this.ready = false
     this.debouncedSuggest = debounce((keyword) => this.runSuggest(keyword), SUGGEST_DEBOUNCE_MS)
 
-    const mode = options && options.mode === 'match' ? 'match' : 'search'
     // 转发链接可能带着关键词（?keyword=高数），打开后直接出结果
     const shared = options && options.keyword ? String(options.keyword).trim() : ''
-    this.setData({
-      mode: mode,
-      sortOptions: sortOptionsFor(mode),
-      sort: mode === 'match' ? 'newest' : 'relevance',
-      focus: mode === 'search' && !shared
-    })
+    this.setData({ focus: !shared })
 
     dataService.init()
-      .then(() => Promise.all([dataService.getSearchHistory(), dataService.getUser()]))
-      .then((res) => {
-        const history = res[0] || []
-        const user = res[1] || {}
+      .then(() => dataService.getSearchHistory())
+      .then((history) => {
         this.ready = true
-        this.setData({
-          history: history,
-          majorIndex: Math.max(0, MAJORS.indexOf(user.major)),
-          gradeIndex: Math.max(0, GRADES.indexOf(user.grade))
-        })
+        this.setData({ history: history || [] })
         if (shared) this.search(shared)
-        else if (this.data.mode === 'match') this.runMatch()
       })
       .catch((err) => {
         this.ready = true
@@ -112,12 +86,6 @@ Page({
   },
 
   onShareAppMessage() {
-    if (this.data.mode === 'match') {
-      return {
-        title: '按专业配书：' + MAJORS[this.data.majorIndex] + ' · ' + GRADES[this.data.gradeIndex],
-        path: '/pages/search/search?mode=match'
-      }
-    }
     if (this.data.view === 'result' && this.searchedKeyword) {
       return {
         title: 'HUST 二手：搜“' + this.searchedKeyword + '”',
@@ -125,26 +93,6 @@ Page({
       }
     }
     return { title: 'HUST 二手：搜教材、数码、日用', path: '/pages/search/search' }
-  },
-
-  /* ---------- 模式切换 ---------- */
-
-  onModeTap(e) {
-    const mode = e.currentTarget.dataset.mode
-    if (mode === this.data.mode) return
-    this.debouncedSuggest.cancel()
-    this.suggestReqId++
-    this.setData({
-      mode: mode,
-      sortOptions: sortOptionsFor(mode),
-      sort: mode === 'match' ? 'newest' : 'relevance'
-    })
-    if (mode === 'match') {
-      if (this.ready) this.runMatch()
-    } else {
-      this.setData({ view: this.data.keyword ? 'suggest' : 'idle', focus: true })
-      if (this.data.keyword) this.runSuggest(this.data.keyword)
-    }
   },
 
   /* ---------- 搜索 ---------- */
@@ -188,11 +136,7 @@ Page({
   },
 
   onKeywordTap(e) {
-    const keyword = e.currentTarget.dataset.keyword
-    if (this.data.mode !== 'search') {
-      this.setData({ mode: 'search', sortOptions: sortOptionsFor('search'), sort: 'relevance' })
-    }
-    this.search(keyword)
+    this.search(e.currentTarget.dataset.keyword)
   },
 
   search(raw) {
@@ -242,31 +186,8 @@ Page({
     })
   },
 
-  /* ---------- 配书 ---------- */
-
-  onMajorChange(e) {
-    this.setData({ majorIndex: Number(e.detail.value) })
-    this.runMatch()
-  },
-
-  onGradeChange(e) {
-    this.setData({ gradeIndex: Number(e.detail.value) })
-    this.runMatch()
-  },
-
-  runMatch() {
-    this.searchedKeyword = ''
-    this.pagesLoaded = 1
-    this.setData({ view: 'result', searchedKeyword: '' })
-    this.fetch(1, PAGE_SIZE, true)
-    dataService.listTextbooks({ major: MAJORS[this.data.majorIndex], grade: GRADES[this.data.gradeIndex] })
-      .then((books) => this.setData({ matchTextbooks: books || [] }))
-      .catch(function () {})
-  },
-
   /* ---------- 结果 ---------- */
 
-  // 保持当前已加载的页数刷新，避免从详情页返回后列表变短
   reload() {
     this.fetch(1, PAGE_SIZE * this.pagesLoaded, true)
   },
@@ -279,17 +200,12 @@ Page({
   fetch(page, pageSize, replace) {
     const reqId = ++this.reqId
     const query = {
+      keyword: this.searchedKeyword,
       district: this.data.district,
       category: this.data.category,
       sort: this.data.sort,
       page: page,
       pageSize: pageSize
-    }
-    if (this.data.mode === 'search') {
-      query.keyword = this.searchedKeyword
-    } else {
-      query.major = MAJORS[this.data.majorIndex]
-      query.grade = GRADES[this.data.gradeIndex]
     }
 
     const firstPaint = replace && this.cards.length === 0
