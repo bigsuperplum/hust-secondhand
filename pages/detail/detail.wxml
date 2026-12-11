@@ -1,0 +1,126 @@
+<!-- 商品详情：轮播预览 + 商品信息 + 卖家信息 + 底部操作栏 + 联系方式弹层 -->
+<view class="page">
+  <view wx:if="{{loading}}" class="detail-loading">
+    <view class="gallery skeleton"></view>
+    <view class="card section">
+      <view class="skeleton sk-line sk-line-price"></view>
+      <view class="skeleton sk-line"></view>
+      <view class="skeleton sk-line sk-line-short"></view>
+    </view>
+  </view>
+
+  <view wx:elif="{{error}}" class="error-state">
+    <image src="/images/icons/warning.png" mode="aspectFit" />
+    <view class="error-text">{{error}}</view>
+    <button class="btn btn-secondary" bindtap="onRetry">重新加载</button>
+  </view>
+
+  <view wx:elif="{{!goods}}" class="empty">
+    <image src="/images/empty/empty-list.png" mode="aspectFit" />
+    <view class="empty-title">商品不存在或已删除</view>
+    <view class="empty-desc">可能已被卖家下架，去广场看看别的</view>
+    <button class="btn btn-primary" bindtap="onGoSquare">回到广场</button>
+  </view>
+
+  <block wx:else>
+    <swiper class="gallery" indicator-dots="{{goods.images.length > 1}}" indicator-color="rgba(255,255,255,0.45)" indicator-active-color="#FFFFFF" circular>
+      <swiper-item wx:for="{{goods.images}}" wx:key="*this">
+        <image class="gallery-image" src="{{item}}" mode="aspectFill" data-index="{{index}}" bindtap="onPreviewTap" />
+      </swiper-item>
+    </swiper>
+
+    <view class="card section">
+      <view class="detail-price-row">
+        <text class="price detail-price"><text class="price-symbol">¥</text>{{goods.priceText}}</text>
+        <text wx:if="{{goods.sold}}" class="tag tag-sold">已出</text>
+      </view>
+      <view class="detail-title">{{goods.title}}</view>
+      <view class="detail-tags">
+        <text class="tag tag-primary">{{goods.district}}</text>
+        <text class="tag tag-plain">{{goods.category}}</text>
+        <text class="tag tag-plain">{{goods.condition}}</text>
+        <text wx:if="{{goods.pickupNote}}" class="tag tag-price">{{goods.pickupNote}}</text>
+      </view>
+      <view class="detail-time">发布于 {{goods.timeText}}</view>
+    </view>
+
+    <view class="card section">
+      <view class="section-title">商品描述</view>
+      <view class="detail-desc">{{goods.description || '卖家没有填写描述'}}</view>
+      <view wx:if="{{goods.courseTags.length || goods.isbnText}}" class="detail-extra">
+        <view wx:if="{{goods.courseTags.length}}" class="detail-extra-row">
+          <text class="detail-extra-label">课程</text>
+          <view class="detail-extra-values">
+            <text class="tag tag-plain" wx:for="{{goods.courseTags}}" wx:key="*this">{{item}}</text>
+          </view>
+        </view>
+        <view wx:if="{{goods.isbnText}}" class="detail-extra-row">
+          <text class="detail-extra-label">ISBN</text>
+          <text class="detail-isbn">{{goods.isbnText}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="card section seller">
+      <image class="avatar seller-avatar" src="{{goods.sellerAvatar}}" mode="aspectFill" />
+      <view class="seller-info">
+        <view class="seller-name-row">
+          <text class="seller-name">{{goods.sellerName}}</text>
+          <view wx:if="{{goods.verified}}" class="badge-verified">
+            <image src="/images/icons/shield.png" mode="aspectFit" />
+            <text>已认证</text>
+          </view>
+        </view>
+        <view class="seller-sub">{{goods.verified ? '已通过校园邮箱认证' : '尚未完成校园认证'}}</view>
+      </view>
+    </view>
+
+    <view class="notice detail-notice">
+      <image src="/images/icons/warning.png" mode="aspectFit" />
+      <text>平台只展示信息，不参与交易。建议当面验货、线下付款。</text>
+    </view>
+
+    <view class="bottom-bar-spacer"></view>
+    <view class="bottom-bar">
+      <view class="bar-action" bindtap="onFavTap">
+        <image src="{{favorited ? '/images/icons/heart-filled.png' : '/images/icons/heart.png'}}" mode="aspectFit" />
+        <text>{{favorited ? '已收藏' : '收藏'}}</text>
+      </view>
+      <button class="bar-action" open-type="share">
+        <image src="/images/icons/share.png" mode="aspectFit" />
+        <text>转发</text>
+      </button>
+      <block wx:if="{{isMine}}">
+        <button class="btn btn-ghost bar-main" bindtap="onMarkSoldTap" disabled="{{goods.sold}}">{{goods.sold ? '已出' : '标记已出'}}</button>
+        <button class="btn btn-danger bar-main bar-main-last" bindtap="onDeleteTap">删除</button>
+      </block>
+      <button wx:else class="btn btn-primary bar-main" bindtap="onWantTap" disabled="{{goods.sold}}">{{goods.sold ? '已出' : '我想要'}}</button>
+    </view>
+  </block>
+
+  <view wx:if="{{showContact}}" class="mask" bindtap="onCloseContact"></view>
+  <view wx:if="{{showContact}}" class="sheet">
+    <image class="sheet-close" src="/images/icons/close.png" mode="aspectFit" bindtap="onCloseContact" />
+    <view class="sheet-title">联系卖家</view>
+    <view class="sheet-sub">复制后到微信 / QQ 搜索添加，备注“二手”更容易通过</view>
+    <block wx:if="{{goods.hasContact}}">
+      <view wx:if="{{goods.sellerWechat}}" class="contact-row" data-type="wechat" data-value="{{goods.sellerWechat}}" bindtap="onCopyTap" hover-class="contact-row-hover">
+        <image class="contact-icon" src="/images/icons/wechat.png" mode="aspectFit" />
+        <view class="contact-info">
+          <text class="contact-label">微信号</text>
+          <text class="contact-value">{{goods.sellerWechat}}</text>
+        </view>
+        <text class="contact-copy">复制</text>
+      </view>
+      <view wx:if="{{goods.sellerQQ}}" class="contact-row" data-type="qq" data-value="{{goods.sellerQQ}}" bindtap="onCopyTap" hover-class="contact-row-hover">
+        <image class="contact-icon" src="/images/icons/qq.png" mode="aspectFit" />
+        <view class="contact-info">
+          <text class="contact-label">QQ 号</text>
+          <text class="contact-value">{{goods.sellerQQ}}</text>
+        </view>
+        <text class="contact-copy">复制</text>
+      </view>
+    </block>
+    <view wx:else class="contact-empty">卖家没有填写联系方式</view>
+  </view>
+</view>

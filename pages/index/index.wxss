@@ -1,0 +1,69 @@
+@import "../../styles/shared.wxss";
+
+.page {
+  padding-bottom: 24rpx;
+}
+
+/* ---------- 顶部：搜索入口 + 专业配书 ---------- */
+
+.top {
+  display: flex;
+  align-items: center;
+  padding: 16rpx 24rpx 8rpx;
+}
+
+.search-entry {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  height: 72rpx;
+  padding: 0 24rpx;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-card);
+  box-shadow: var(--shadow-card);
+}
+
+.search-entry-hover {
+  background-color: #F1F3F6;
+}
+
+.search-entry-icon {
+  flex-shrink: 0;
+  width: 32rpx;
+  height: 32rpx;
+  margin-right: 12rpx;
+}
+
+.search-entry-text {
+  overflow: hidden;
+  font-size: 26rpx;
+  color: var(--color-text-disabled);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.match-entry {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  height: 72rpx;
+  margin-left: 16rpx;
+  padding: 0 20rpx;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-size: 26rpx;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.match-entry-hover {
+  opacity: 0.78;
+}
+
+.match-entry-icon {
+  width: 32rpx;
+  height: 32rpx;
+  margin-right: 8rpx;
+}

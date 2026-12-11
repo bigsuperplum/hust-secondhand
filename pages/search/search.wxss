@@ -1,0 +1,230 @@
+@import "../../styles/shared.wxss";
+
+.page {
+  padding-bottom: 24rpx;
+}
+
+/* ---------- 搜索框 ---------- */
+
+.search-box {
+  display: flex;
+  align-items: center;
+  height: 80rpx;
+  margin: 16rpx 24rpx 0;
+  padding: 0 24rpx;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-card);
+  box-shadow: var(--shadow-card);
+}
+
+.search-icon {
+  flex-shrink: 0;
+  width: 36rpx;
+  height: 36rpx;
+  margin-right: 12rpx;
+}
+
+.search-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  font-size: 28rpx;
+}
+
+.search-clear {
+  flex-shrink: 0;
+  width: 44rpx;
+  height: 44rpx;
+  margin-left: 8rpx;
+  padding: 8rpx;
+}
+
+/* ---------- 历史与热门 ---------- */
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.section-action {
+  font-size: 24rpx;
+  color: var(--color-text-muted);
+}
+
+.tag-cloud {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 16rpx;
+}
+
+.tag-cloud .chip {
+  height: 56rpx;
+  margin: 0 12rpx 12rpx 0;
+  padding: 0 24rpx;
+  background-color: #F1F3F6;
+  font-size: 26rpx;
+}
+
+.search-tip {
+  padding: 8rpx 24rpx 0;
+  font-size: 24rpx;
+  color: var(--color-text-disabled);
+  text-align: center;
+}
+
+/* ---------- 联想 ---------- */
+
+.suggest-row {
+  display: flex;
+  align-items: center;
+  padding: 16rpx 0;
+  border-bottom: 1rpx solid var(--color-border);
+}
+
+.suggest-row:last-child {
+  border-bottom: none;
+}
+
+.suggest-row-hover {
+  opacity: 0.7;
+}
+
+.suggest-cover {
+  flex-shrink: 0;
+  width: 96rpx;
+  height: 96rpx;
+  margin-right: 16rpx;
+  border-radius: 8rpx;
+  background-color: var(--color-skeleton);
+}
+
+.suggest-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.suggest-title {
+  overflow: hidden;
+  font-size: 28rpx;
+  color: var(--color-text);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.suggest-sub {
+  margin-top: 4rpx;
+  overflow: hidden;
+  font-size: 24rpx;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.suggest-price {
+  flex-shrink: 0;
+  margin-left: 16rpx;
+  font-size: 24rpx;
+  color: var(--color-text-muted);
+}
+
+.suggest-goods-price {
+  flex-shrink: 0;
+  margin-left: 16rpx;
+}
+
+/* ---------- 配书 ---------- */
+
+.match-card {
+  padding-bottom: 8rpx;
+}
+
+.match-books {
+  margin-top: 8rpx;
+  padding-top: 20rpx;
+  border-top: 1rpx solid var(--color-border);
+}
+
+.match-books-title {
+  margin-bottom: 16rpx;
+  font-size: 24rpx;
+  color: var(--color-text-muted);
+}
+
+.match-books-scroll {
+  white-space: nowrap;
+}
+
+.match-books-scroll .chip {
+  height: 56rpx;
+  margin-right: 12rpx;
+  padding: 0 24rpx;
+  background-color: #F1F3F6;
+  font-size: 24rpx;
+}
+
+/* ---------- 结果列表 ---------- */
+
+.result-list {
+  padding: 16rpx 24rpx 0;
+}
+
+.result-item {
+  display: flex;
+  margin-bottom: 16rpx;
+  padding: 16rpx;
+}
+
+.result-image {
+  flex-shrink: 0;
+  width: 200rpx;
+  height: 200rpx;
+  border-radius: 12rpx;
+  background-color: var(--color-skeleton);
+}
+
+.result-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  margin-left: 20rpx;
+}
+
+.result-title {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 28rpx;
+  line-height: 1.4;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.result-meta {
+  display: flex;
+  align-items: center;
+  margin-top: 8rpx;
+}
+
+.result-meta .tag {
+  margin-right: 8rpx;
+}
+
+.result-time {
+  margin-left: auto;
+  font-size: 22rpx;
+  color: var(--color-text-disabled);
+}
+
+.result-price-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 8rpx;
+}
+
+.sk-line-mid {
+  width: 60%;
+  margin-top: 20rpx;
+}

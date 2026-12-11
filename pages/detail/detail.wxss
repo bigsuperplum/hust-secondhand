@@ -1,0 +1,272 @@
+.page {
+  padding-bottom: 24rpx;
+}
+
+/* ---------- 轮播 ---------- */
+
+.gallery {
+  width: 100%;
+  height: 750rpx;
+  background-color: var(--color-skeleton);
+}
+
+.gallery-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- 商品信息 ---------- */
+
+.detail-price-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.detail-price {
+  font-size: 48rpx;
+}
+
+.detail-title {
+  margin-top: 12rpx;
+  font-size: 32rpx;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.detail-tags {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 16rpx;
+}
+
+.detail-tags .tag {
+  margin: 0 12rpx 8rpx 0;
+}
+
+.detail-time {
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  color: var(--color-text-disabled);
+}
+
+.detail-desc {
+  margin-top: 12rpx;
+  font-size: 28rpx;
+  line-height: 1.7;
+  color: var(--color-text-secondary);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.detail-extra {
+  margin-top: 20rpx;
+  padding-top: 20rpx;
+  border-top: 1rpx solid var(--color-border);
+}
+
+.detail-extra-row {
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: 12rpx;
+}
+
+.detail-extra-row:last-child {
+  margin-bottom: 0;
+}
+
+.detail-extra-label {
+  flex-shrink: 0;
+  width: 88rpx;
+  font-size: 24rpx;
+  line-height: 40rpx;
+  color: var(--color-text-muted);
+}
+
+.detail-extra-values {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.detail-extra-values .tag {
+  margin: 0 12rpx 8rpx 0;
+}
+
+.detail-isbn {
+  font-size: 26rpx;
+  line-height: 40rpx;
+  color: var(--color-text-secondary);
+}
+
+/* ---------- 卖家 ---------- */
+
+.seller {
+  display: flex;
+  align-items: center;
+}
+
+.seller-avatar {
+  flex-shrink: 0;
+  width: 88rpx;
+  height: 88rpx;
+}
+
+.seller-info {
+  flex: 1;
+  min-width: 0;
+  margin-left: 20rpx;
+}
+
+.seller-name-row {
+  display: flex;
+  align-items: center;
+}
+
+.seller-name {
+  margin-right: 12rpx;
+  overflow: hidden;
+  font-size: 30rpx;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.seller-sub {
+  margin-top: 4rpx;
+  font-size: 24rpx;
+  color: var(--color-text-muted);
+}
+
+.detail-notice {
+  margin: 0 24rpx;
+}
+
+/* ---------- 底部操作栏 ---------- */
+
+.bar-action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 96rpx;
+  height: 88rpx;
+  margin: 0 8rpx 0 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background-color: transparent;
+  color: var(--color-text-muted);
+  font-size: 22rpx;
+  line-height: 1.3;
+}
+
+.bar-action::after {
+  border: none;
+}
+
+.bar-action image {
+  width: 44rpx;
+  height: 44rpx;
+}
+
+.bar-main {
+  flex: 1;
+  height: 80rpx;
+  margin-left: 16rpx;
+  padding: 0 20rpx;
+}
+
+.bar-main-last {
+  flex: 0 0 200rpx;
+}
+
+/* ---------- 联系方式弹层 ---------- */
+
+.sheet-sub {
+  margin-top: 12rpx;
+  font-size: 24rpx;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.contact-row {
+  display: flex;
+  align-items: center;
+  margin-top: 24rpx;
+  padding: 20rpx 24rpx;
+  border-radius: var(--radius-card);
+  background-color: #F4F5F7;
+}
+
+.contact-row-hover {
+  background-color: #E9EBEF;
+}
+
+.contact-icon {
+  flex-shrink: 0;
+  width: 56rpx;
+  height: 56rpx;
+  margin-right: 20rpx;
+}
+
+.contact-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.contact-label {
+  font-size: 22rpx;
+  color: var(--color-text-muted);
+}
+
+.contact-value {
+  margin-top: 2rpx;
+  overflow: hidden;
+  font-size: 30rpx;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.contact-copy {
+  flex-shrink: 0;
+  margin-left: 16rpx;
+  padding: 8rpx 24rpx;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-size: 24rpx;
+  font-weight: 600;
+}
+
+.contact-empty {
+  padding: 48rpx 0 16rpx;
+  font-size: 28rpx;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+/* ---------- 骨架屏 ---------- */
+
+.detail-loading .section {
+  margin-top: 24rpx;
+}
+
+.sk-line-price {
+  width: 30%;
+  height: 48rpx;
+  margin-bottom: 20rpx;
+}
+
+.sk-line {
+  height: 28rpx;
+  margin-bottom: 16rpx;
+}
+
+.sk-line-short {
+  width: 40%;
+}

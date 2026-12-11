@@ -1,0 +1,256 @@
+@import "../../styles/shared.wxss";
+
+.page {
+  padding-bottom: 24rpx;
+}
+
+/* ---------- 头部 ---------- */
+
+.profile-head {
+  display: flex;
+  align-items: center;
+}
+
+.profile-avatar {
+  flex-shrink: 0;
+  width: 112rpx;
+  height: 112rpx;
+}
+
+.profile-info {
+  flex: 1;
+  min-width: 0;
+  margin-left: 24rpx;
+}
+
+.profile-name-row {
+  display: flex;
+  align-items: center;
+}
+
+.profile-name {
+  margin-right: 12rpx;
+  overflow: hidden;
+  font-size: 36rpx;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.profile-sub {
+  margin-top: 6rpx;
+  font-size: 26rpx;
+  color: var(--color-text-muted);
+}
+
+.head-skeleton {
+  display: flex;
+  align-items: center;
+}
+
+.head-avatar {
+  flex-shrink: 0;
+  width: 112rpx;
+  height: 112rpx;
+  border-radius: 50%;
+}
+
+.head-skeleton-info {
+  flex: 1;
+  margin-left: 24rpx;
+}
+
+.head-skeleton-info .sk-line {
+  margin-bottom: 16rpx;
+}
+
+/* ---------- 统计 ---------- */
+
+.stats {
+  display: flex;
+  margin: 0 24rpx;
+  padding: 24rpx 0;
+}
+
+.stat {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border-right: 1rpx solid var(--color-border);
+}
+
+.stat:last-child {
+  border-right: none;
+}
+
+.stat-num {
+  font-size: 40rpx;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--color-text);
+}
+
+.stat-label {
+  margin-top: 4rpx;
+  font-size: 24rpx;
+  color: var(--color-text-muted);
+}
+
+/* ---------- 设置 ---------- */
+
+.settings {
+  padding-bottom: 8rpx;
+}
+
+.settings .section-title {
+  margin-bottom: 8rpx;
+}
+
+.settings .cell {
+  margin: 0 -24rpx;
+  padding-right: 24rpx;
+  padding-left: 24rpx;
+  border-bottom: 1rpx solid var(--color-border);
+}
+
+.settings picker:last-of-type .cell,
+.settings .cell:last-child {
+  border-bottom: none;
+}
+
+.cell-hover {
+  background-color: #F4F5F7;
+}
+
+.cell-empty {
+  color: var(--color-text-disabled);
+}
+
+.cell-verified {
+  color: var(--color-success);
+}
+
+.settings-notice {
+  margin: 16rpx 0 8rpx;
+}
+
+/* ---------- 列表切换 ---------- */
+
+.status-tabs {
+  display: flex;
+  padding: 24rpx 24rpx 0;
+}
+
+.status-tab {
+  margin-right: 32rpx;
+  padding-bottom: 8rpx;
+  font-size: 28rpx;
+  color: var(--color-text-muted);
+  border-bottom: 4rpx solid transparent;
+}
+
+.status-tab-active {
+  color: var(--color-primary);
+  font-weight: 600;
+  border-bottom-color: var(--color-primary);
+}
+
+/* ---------- 商品列表 ---------- */
+
+.item-list {
+  padding: 16rpx 24rpx 0;
+}
+
+.item {
+  margin-bottom: 16rpx;
+  overflow: hidden;
+}
+
+.item-main {
+  display: flex;
+  padding: 16rpx;
+}
+
+.item-main-hover {
+  background-color: #F9FAFB;
+}
+
+.item-image {
+  flex-shrink: 0;
+  width: 180rpx;
+  height: 180rpx;
+  border-radius: 12rpx;
+  background-color: var(--color-skeleton);
+}
+
+.item-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  margin-left: 20rpx;
+}
+
+.item-title {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 28rpx;
+  line-height: 1.4;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.item-meta {
+  display: flex;
+  align-items: center;
+  margin-top: 8rpx;
+}
+
+.item-meta .tag {
+  margin-right: 8rpx;
+}
+
+.item-time {
+  margin-left: auto;
+  font-size: 22rpx;
+  color: var(--color-text-disabled);
+}
+
+.item-price-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 8rpx;
+}
+
+.item-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding: 12rpx 16rpx;
+  border-top: 1rpx solid var(--color-border);
+}
+
+.item-actions .btn {
+  margin-left: 16rpx;
+}
+
+/* ---------- 编辑弹层 ---------- */
+
+.edit-input {
+  margin-top: 24rpx;
+}
+
+.edit-actions {
+  display: flex;
+  margin-top: 32rpx;
+}
+
+.edit-btn {
+  flex: 1;
+}
+
+.edit-btn:first-child {
+  margin-right: 16rpx;
+}

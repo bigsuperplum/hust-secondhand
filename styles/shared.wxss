@@ -1,0 +1,237 @@
+/*
+ * 页面间共用的组件样式：筛选条、双列瀑布流商品卡片、骨架屏。
+ * 首页和搜索页各自 @import 本文件，页面专属样式留在各自的 wxss 里。
+ */
+
+/* ---------- 筛选条 ---------- */
+
+.filters {
+  margin: 16rpx 24rpx 0;
+  padding: 12rpx 0 20rpx;
+}
+
+.filter-row {
+  display: flex;
+  align-items: center;
+  padding: 10rpx 0 10rpx 24rpx;
+}
+
+.filter-label {
+  flex-shrink: 0;
+  width: 68rpx;
+  font-size: 24rpx;
+  color: var(--color-text-muted);
+}
+
+.filter-scroll {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.filter-scroll .chip {
+  height: 56rpx;
+  margin-right: 12rpx;
+  padding: 0 24rpx;
+  font-size: 24rpx;
+}
+
+.sort-row {
+  display: flex;
+  margin: 12rpx 24rpx 0;
+  padding: 6rpx;
+  border-radius: var(--radius-control);
+  background-color: #F1F3F6;
+}
+
+.sort-item {
+  flex: 1;
+  height: 56rpx;
+  border-radius: 8rpx;
+  font-size: 24rpx;
+  line-height: 56rpx;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.sort-item-active {
+  background-color: var(--color-card);
+  color: var(--color-primary);
+  font-weight: 600;
+  box-shadow: 0 1rpx 6rpx rgba(17, 24, 39, 0.08);
+}
+
+.sort-item-hover {
+  opacity: 0.7;
+}
+
+.result-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24rpx 24rpx 0;
+  font-size: 24rpx;
+  color: var(--color-text-muted);
+}
+
+.result-reset {
+  color: var(--color-primary);
+}
+
+/* ---------- 双列瀑布流商品卡片 ---------- */
+
+.waterfall {
+  display: flex;
+  align-items: flex-start;
+  padding: 16rpx 24rpx 0;
+}
+
+.column {
+  flex: 1;
+  min-width: 0;
+}
+
+.column:first-child {
+  margin-right: 16rpx;
+}
+
+.goods-card {
+  position: relative;
+  margin-bottom: 16rpx;
+  overflow: hidden;
+}
+
+.goods-cover {
+  display: block;
+  width: 100%;
+  height: 343rpx;
+  background-color: var(--color-skeleton);
+}
+
+.goods-body {
+  padding: 16rpx;
+}
+
+.goods-title {
+  display: -webkit-box;
+  min-height: 73rpx;
+  overflow: hidden;
+  font-size: 26rpx;
+  line-height: 1.4;
+  color: var(--color-text);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.goods-price-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 12rpx;
+}
+
+.goods-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 12rpx;
+}
+
+.goods-time {
+  font-size: 22rpx;
+  color: var(--color-text-disabled);
+}
+
+.goods-sold {
+  position: absolute;
+  top: 16rpx;
+  left: 16rpx;
+  padding: 4rpx 16rpx;
+  border-radius: 8rpx;
+  background-color: rgba(31, 41, 55, 0.78);
+  color: #FFFFFF;
+  font-size: 22rpx;
+  font-weight: 600;
+}
+
+/* ---------- 骨架屏 ---------- */
+
+.sk-line {
+  height: 28rpx;
+}
+
+.sk-line-short {
+  width: 40%;
+  margin-top: 16rpx;
+}
+
+/* ---------- 模式切换 ---------- */
+
+.mode-tabs {
+  display: flex;
+  margin: 16rpx 24rpx 0;
+  padding: 6rpx;
+  border-radius: var(--radius-control);
+  background-color: #E9EBEF;
+}
+
+.mode-tab {
+  flex: 1;
+  height: 64rpx;
+  border-radius: 8rpx;
+  font-size: 28rpx;
+  line-height: 64rpx;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.mode-tab-active {
+  background-color: var(--color-card);
+  color: var(--color-primary);
+  font-weight: 600;
+  box-shadow: 0 1rpx 6rpx rgba(17, 24, 39, 0.08);
+}
+
+.mode-tab-hover {
+  opacity: 0.7;
+}
+
+/* ---------- 专业 / 年级选择行 ---------- */
+
+.match-row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 16rpx;
+}
+
+.match-row:last-child {
+  margin-bottom: 0;
+}
+
+.match-label {
+  flex-shrink: 0;
+  width: 88rpx;
+  font-size: 26rpx;
+  color: var(--color-text-secondary);
+}
+
+.match-picker {
+  flex: 1;
+  min-width: 0;
+}
+
+.match-select {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 72rpx;
+  padding: 0 20rpx;
+  border-radius: var(--radius-control);
+  background-color: #F4F5F7;
+  font-size: 28rpx;
+}
+
+.match-select image {
+  width: 28rpx;
+  height: 28rpx;
+}

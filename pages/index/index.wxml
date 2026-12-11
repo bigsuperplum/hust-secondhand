@@ -1,0 +1,110 @@
+<!-- 首页：广场。搜索入口 + 专业配书入口 + 筛选 + 双列瀑布流 -->
+<view class="page">
+  <view class="top">
+    <navigator class="search-entry" url="/pages/search/search" hover-class="search-entry-hover">
+      <image class="search-entry-icon" src="/images/icons/search.png" mode="aspectFit" />
+      <text class="search-entry-text">搜教材、数码、日用，支持 dw / gs</text>
+    </navigator>
+    <navigator class="match-entry" url="/pages/search/search?mode=match" hover-class="match-entry-hover">
+      <image class="match-entry-icon" src="/images/icons/graduation.png" mode="aspectFit" />
+      <text>专业配书</text>
+    </navigator>
+  </view>
+
+  <view class="filters card">
+    <view class="filter-row">
+      <text class="filter-label">片区</text>
+      <scroll-view class="filter-scroll" scroll-x>
+        <view wx:for="{{districts}}" wx:key="*this" class="chip {{district === item ? 'chip-active' : ''}}" data-value="{{item}}" bindtap="onDistrictTap" hover-class="chip-hover">{{item}}</view>
+      </scroll-view>
+    </view>
+    <view class="filter-row">
+      <text class="filter-label">分类</text>
+      <scroll-view class="filter-scroll" scroll-x>
+        <view wx:for="{{categories}}" wx:key="*this" class="chip {{category === item ? 'chip-active' : ''}}" data-value="{{item}}" bindtap="onCategoryTap" hover-class="chip-hover">{{item}}</view>
+      </scroll-view>
+    </view>
+    <view class="sort-row">
+      <view wx:for="{{sortOptions}}" wx:key="key" class="sort-item {{sort === item.key ? 'sort-item-active' : ''}}" data-key="{{item.key}}" bindtap="onSortTap" hover-class="sort-item-hover">{{item.label}}</view>
+    </view>
+  </view>
+
+  <view wx:if="{{loading}}" class="waterfall">
+    <view class="column">
+      <view class="goods-card card" wx:for="{{skeletonItems}}" wx:key="*this">
+        <view class="goods-cover skeleton"></view>
+        <view class="goods-body">
+          <view class="skeleton sk-line"></view>
+          <view class="skeleton sk-line sk-line-short"></view>
+        </view>
+      </view>
+    </view>
+    <view class="column">
+      <view class="goods-card card" wx:for="{{skeletonItems}}" wx:key="*this">
+        <view class="goods-cover skeleton"></view>
+        <view class="goods-body">
+          <view class="skeleton sk-line"></view>
+          <view class="skeleton sk-line sk-line-short"></view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:elif="{{error}}" class="error-state">
+    <image src="/images/icons/warning.png" mode="aspectFit" />
+    <view class="error-text">{{error}}</view>
+    <button class="btn btn-secondary" bindtap="onRetry">重新加载</button>
+  </view>
+
+  <view wx:elif="{{!left.length && !right.length}}" class="empty">
+    <image src="/images/empty/empty-list.png" mode="aspectFit" />
+    <view class="empty-title">{{hasFilter ? '没有符合条件的商品' : '还没有人发布商品'}}</view>
+    <view class="empty-desc">{{hasFilter ? '换个片区或分类再试试' : '发布第一件闲置，让它找到下一位同学'}}</view>
+    <button wx:if="{{hasFilter}}" class="btn btn-secondary" bindtap="onResetFilters">清空筛选</button>
+    <button wx:else class="btn btn-primary" bindtap="onGoPublish">去发布</button>
+  </view>
+
+  <block wx:else>
+    <view class="result-bar">
+      <text>共 {{total}} 件在售</text>
+      <text wx:if="{{hasFilter}}" class="result-reset" bindtap="onResetFilters">清空筛选</text>
+    </view>
+    <view class="waterfall">
+      <view class="column">
+        <view class="goods-card card" wx:for="{{left}}" wx:key="id" data-id="{{item.id}}" bindtap="onGoodsTap" hover-class="card-hover">
+          <image class="goods-cover" src="{{item.image}}" mode="aspectFill" lazy-load />
+          <view class="goods-body">
+            <view class="goods-title">{{item.title}}</view>
+            <view class="goods-price-row">
+              <text class="price"><text class="price-symbol">¥</text>{{item.priceText}}</text>
+              <text class="tag tag-plain">{{item.condition}}</text>
+            </view>
+            <view class="goods-meta">
+              <text class="tag tag-primary">{{item.district}}</text>
+              <text class="goods-time">{{item.timeText}}</text>
+            </view>
+          </view>
+          <view wx:if="{{item.sold}}" class="goods-sold">已出</view>
+        </view>
+      </view>
+      <view class="column">
+        <view class="goods-card card" wx:for="{{right}}" wx:key="id" data-id="{{item.id}}" bindtap="onGoodsTap" hover-class="card-hover">
+          <image class="goods-cover" src="{{item.image}}" mode="aspectFill" lazy-load />
+          <view class="goods-body">
+            <view class="goods-title">{{item.title}}</view>
+            <view class="goods-price-row">
+              <text class="price"><text class="price-symbol">¥</text>{{item.priceText}}</text>
+              <text class="tag tag-plain">{{item.condition}}</text>
+            </view>
+            <view class="goods-meta">
+              <text class="tag tag-primary">{{item.district}}</text>
+              <text class="goods-time">{{item.timeText}}</text>
+            </view>
+          </view>
+          <view wx:if="{{item.sold}}" class="goods-sold">已出</view>
+        </view>
+      </view>
+    </view>
+    <view class="list-foot">{{loadingMore ? '加载中…' : (hasMore ? '上拉加载更多' : '没有更多了')}}</view>
+  </block>
+</view>

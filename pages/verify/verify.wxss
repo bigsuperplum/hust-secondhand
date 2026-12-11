@@ -1,0 +1,85 @@
+.page {
+  padding-bottom: 24rpx;
+}
+
+.verify-notice {
+  margin: 24rpx 24rpx 0;
+}
+
+.verify-field {
+  margin-top: 32rpx;
+}
+
+.demo-code {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 32rpx;
+  padding: 24rpx;
+  border: 2rpx dashed var(--color-border-strong);
+  border-radius: var(--radius-card);
+  background-color: #F9FAFB;
+}
+
+.demo-code-label {
+  font-size: 24rpx;
+  color: var(--color-text-muted);
+}
+
+.demo-code-num {
+  margin: 8rpx 0;
+  font-size: 56rpx;
+  font-weight: 700;
+  letter-spacing: 12rpx;
+  text-indent: 12rpx;
+  line-height: 1.3;
+  color: var(--color-primary);
+}
+
+.demo-code-note {
+  font-size: 22rpx;
+  color: var(--color-text-disabled);
+}
+
+.verified-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 64rpx 48rpx;
+  text-align: center;
+}
+
+/* 徽章图不带透明通道（四角是纯黑），裁成圆形才不会在白卡片上露出黑角 */
+.verified-badge {
+  width: 200rpx;
+  height: 200rpx;
+  border-radius: 50%;
+}
+
+.verified-title {
+  margin-top: 16rpx;
+  font-size: 36rpx;
+  font-weight: 600;
+}
+
+.verified-email {
+  margin-top: 8rpx;
+  font-size: 28rpx;
+  color: var(--color-text-secondary);
+}
+
+.verified-note {
+  margin-top: 24rpx;
+  font-size: 24rpx;
+  line-height: 1.6;
+  color: var(--color-text-muted);
+}
+
+.sk-line {
+  height: 28rpx;
+  margin-bottom: 16rpx;
+}
+
+.sk-line-short {
+  width: 40%;
+}

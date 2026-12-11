@@ -1,0 +1,228 @@
+<!-- 发布：扫码快发 / 批量发教材 / 手动发布。扫码与手动共用同一张表单 -->
+<view class="page">
+  <view class="mode-tabs">
+    <view class="mode-tab {{mode === 'scan' ? 'mode-tab-active' : ''}}" data-mode="scan" bindtap="onModeTap" hover-class="mode-tab-hover">扫码快发</view>
+    <view class="mode-tab {{mode === 'batch' ? 'mode-tab-active' : ''}}" data-mode="batch" bindtap="onModeTap" hover-class="mode-tab-hover">批量发教材</view>
+    <view class="mode-tab {{mode === 'manual' ? 'mode-tab-active' : ''}}" data-mode="manual" bindtap="onModeTap" hover-class="mode-tab-hover">手动发布</view>
+  </view>
+
+  <!-- 扫码面板 -->
+  <view wx:if="{{mode === 'scan'}}" class="card section scan-card">
+    <view class="scan-actions">
+      <button class="btn btn-primary scan-btn" bindtap="onScanTap" disabled="{{scanState === 'checking'}}">
+        <image class="scan-btn-icon" src="/images/icons/scan.png" mode="aspectFit" />
+        <text>扫码识别 ISBN</text>
+      </button>
+      <button class="btn btn-secondary scan-btn" bindtap="onSimulateTap" disabled="{{scanState === 'checking'}}">模拟扫码填入</button>
+    </view>
+    <view class="scan-hint">把教材封底的条形码放入取景框。没有条码的书可以直接手动发布。</view>
+
+    <view wx:if="{{scanState === 'checking'}}" class="scan-result">
+      <text class="scan-result-text">识别中…</text>
+    </view>
+    <view wx:elif="{{scanState === 'matched'}}" class="scan-result scan-result-ok">
+      <image class="scan-result-icon" src="/images/icons/check.png" mode="aspectFit" />
+      <view class="scan-result-text">已识别《{{matchedBook.title}}》{{matchedBook.edition}}，参考价 ¥{{matchedBook.referencePriceText}}。已填入下方表单，改好价格就能发。</view>
+    </view>
+    <view wx:elif="{{scanState === 'unmatched'}}" class="scan-result scan-result-warn">
+      <image class="scan-result-icon" src="/images/icons/warning.png" mode="aspectFit" />
+      <view class="scan-result-text">条码有效（ISBN {{form.isbnText}}），但教材库里没有这本。请在下方手动填写书名和价格。</view>
+      <checkbox-group class="remember" bindchange="onRememberChange">
+        <label class="remember-label">
+          <checkbox value="1" checked="{{rememberCustom}}" color="#2563EB" />
+          <text>同时存入本地教材词典，下次扫码可直接识别</text>
+        </label>
+      </checkbox-group>
+      <input wx:if="{{rememberCustom}}" class="input remember-input" value="{{customPublisher}}" placeholder="出版社（选填）" maxlength="30" bindinput="onCustomPublisherInput" />
+    </view>
+    <view wx:elif="{{scanState === 'invalid'}}" class="scan-result scan-result-error">
+      <image class="scan-result-icon" src="/images/icons/close.png" mode="aspectFit" />
+      <view class="scan-result-text">{{scanMessage}}</view>
+    </view>
+  </view>
+
+  <!-- 批量发教材 -->
+  <block wx:if="{{mode === 'batch'}}">
+    <view class="card section">
+      <view class="batch-settings">
+        <view class="match-row">
+          <text class="match-label">专业</text>
+          <picker class="match-picker" mode="selector" range="{{majors}}" value="{{batch.majorIndex}}" data-field="majorIndex" bindchange="onBatchSettingChange">
+            <view class="match-select">
+              <text>{{majors[batch.majorIndex]}}</text>
+              <image src="/images/icons/chevron-down.png" mode="aspectFit" />
+            </view>
+          </picker>
+        </view>
+        <view class="match-row">
+          <text class="match-label">年级</text>
+          <picker class="match-picker" mode="selector" range="{{grades}}" value="{{batch.gradeIndex}}" data-field="gradeIndex" bindchange="onBatchSettingChange">
+            <view class="match-select">
+              <text>{{grades[batch.gradeIndex]}}</text>
+              <image src="/images/icons/chevron-down.png" mode="aspectFit" />
+            </view>
+          </picker>
+        </view>
+        <view class="match-row">
+          <text class="match-label">片区</text>
+          <picker class="match-picker" mode="selector" range="{{districtList}}" value="{{batch.districtIndex}}" data-field="districtIndex" bindchange="onBatchSettingChange">
+            <view class="match-select">
+              <text>{{districtList[batch.districtIndex]}}</text>
+              <image src="/images/icons/chevron-down.png" mode="aspectFit" />
+            </view>
+          </picker>
+        </view>
+        <view class="match-row">
+          <text class="match-label">成色</text>
+          <picker class="match-picker" mode="selector" range="{{conditions}}" value="{{batch.conditionIndex}}" data-field="conditionIndex" bindchange="onBatchSettingChange">
+            <view class="match-select">
+              <text>{{conditions[batch.conditionIndex]}}</text>
+              <image src="/images/icons/chevron-down.png" mode="aspectFit" />
+            </view>
+          </picker>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{batch.loading}}" class="list-foot">加载教材中…</view>
+    <view wx:elif="{{batch.error}}" class="error-state">
+      <image src="/images/icons/warning.png" mode="aspectFit" />
+      <view class="error-text">{{batch.error}}</view>
+      <button class="btn btn-secondary" bindtap="onBatchRetry">重新加载</button>
+    </view>
+    <view wx:elif="{{!batch.books.length}}" class="empty">
+      <image src="/images/empty/empty-list.png" mode="aspectFit" />
+      <view class="empty-title">这个专业和年级没有录入教材</view>
+      <view class="empty-desc">换个专业或年级，或者用扫码、手动发布</view>
+    </view>
+    <block wx:else>
+      <view class="batch-tip">勾选要发的教材，每本填一个价。已在售的同一本会自动跳过。</view>
+      <view class="batch-list">
+        <view class="batch-item card {{item.selected ? 'batch-item-selected' : ''}}" wx:for="{{batch.books}}" wx:key="id">
+          <view class="batch-check {{item.selected ? 'batch-check-on' : ''}}" data-index="{{index}}" bindtap="onBatchToggle">
+            <image wx:if="{{item.selected}}" src="/images/icons/check.png" mode="aspectFit" />
+          </view>
+          <image class="batch-cover" src="{{item.cover}}" mode="aspectFill" />
+          <view class="batch-info" data-index="{{index}}" bindtap="onBatchToggle">
+            <view class="batch-title">{{item.title}}</view>
+            <view class="batch-sub">{{item.edition}} · 参考价 ¥{{item.referencePriceText}}</view>
+            <text wx:if="{{item.listed}}" class="tag tag-success">已在售</text>
+          </view>
+          <view class="batch-price">
+            <text class="batch-price-symbol">¥</text>
+            <input class="batch-price-input" type="digit" value="{{item.priceText}}" placeholder="价格" data-index="{{index}}" bindinput="onBatchPrice" />
+          </view>
+        </view>
+      </view>
+      <view class="bottom-bar-spacer"></view>
+      <view class="bottom-bar">
+        <view class="batch-summary">已选 <text class="batch-count">{{selectedCount}}</text> 本</view>
+        <button class="btn btn-ghost batch-clear" bindtap="onBatchClear" disabled="{{!selectedCount || batch.submitting}}">清空</button>
+        <button class="btn btn-primary batch-submit" bindtap="onBatchSubmit" disabled="{{!selectedCount || batch.submitting}}">{{batch.submitting ? '发布中…' : '批量发布'}}</button>
+      </view>
+    </block>
+  </block>
+
+  <!-- 表单：扫码与手动共用 -->
+  <block wx:if="{{mode !== 'batch'}}">
+    <view class="card section form-card">
+      <view class="field">
+        <text class="field-label field-label-required">标题</text>
+        <input class="input {{errors.title ? 'input-error' : ''}}" value="{{form.title}}" placeholder="例：高等数学（上册）第七版" maxlength="40" data-field="title" bindinput="onFieldInput" bindblur="onFieldBlur" />
+        <text wx:if="{{errors.title}}" class="field-error">{{errors.title}}</text>
+      </view>
+
+      <view class="field-row">
+        <view class="field field-half">
+          <text class="field-label field-label-required">价格（元）</text>
+          <input class="input {{errors.price ? 'input-error' : ''}}" type="digit" value="{{form.price}}" placeholder="0.00" data-field="price" bindinput="onFieldInput" bindblur="onFieldBlur" />
+          <text wx:if="{{errors.price}}" class="field-error">{{errors.price}}</text>
+        </view>
+        <view class="field field-half">
+          <text class="field-label">成色</text>
+          <picker mode="selector" range="{{conditions}}" value="{{form.conditionIndex}}" data-field="conditionIndex" bindchange="onPickerChange">
+            <view class="picker-view">
+              <text>{{conditions[form.conditionIndex]}}</text>
+              <image src="/images/icons/chevron-down.png" mode="aspectFit" />
+            </view>
+          </picker>
+        </view>
+      </view>
+
+      <view class="field-row">
+        <view class="field field-half">
+          <text class="field-label">分类</text>
+          <picker mode="selector" range="{{categoryList}}" value="{{form.categoryIndex}}" data-field="categoryIndex" bindchange="onPickerChange">
+            <view class="picker-view">
+              <text>{{categoryList[form.categoryIndex]}}</text>
+              <image src="/images/icons/chevron-down.png" mode="aspectFit" />
+            </view>
+          </picker>
+        </view>
+        <view class="field field-half">
+          <text class="field-label">片区</text>
+          <picker mode="selector" range="{{districtList}}" value="{{form.districtIndex}}" data-field="districtIndex" bindchange="onPickerChange">
+            <view class="picker-view">
+              <text>{{districtList[form.districtIndex]}}</text>
+              <image src="/images/icons/chevron-down.png" mode="aspectFit" />
+            </view>
+          </picker>
+        </view>
+      </view>
+
+      <view class="field">
+        <text class="field-label">顺路标签</text>
+        <view class="tag-cloud">
+          <view class="chip {{form.pickupNote === item ? 'chip-active' : ''}}" wx:for="{{pickupNotes}}" wx:key="*this" data-value="{{item}}" bindtap="onPickupTap" hover-class="chip-hover">{{item}}</view>
+        </view>
+      </view>
+
+      <view class="field">
+        <text class="field-label">课程标签</text>
+        <input class="input" value="{{form.courseTagsText}}" placeholder="多个用空格分隔，例：高等数学 大一" data-field="courseTagsText" bindinput="onFieldInput" />
+      </view>
+
+      <view class="field">
+        <text class="field-label">描述</text>
+        <textarea class="textarea" value="{{form.description}}" placeholder="写一下使用情况、附赠的东西、想在哪里面交" maxlength="300" data-field="description" bindinput="onFieldInput" />
+      </view>
+
+      <view class="field">
+        <text class="field-label">图片（最多 {{maxImages}} 张）</text>
+        <view class="image-grid">
+          <view class="image-item" wx:for="{{form.images}}" wx:key="path">
+            <image class="image-thumb" src="{{item.path}}" mode="aspectFill" />
+            <view class="image-remove" data-index="{{index}}" catchtap="onRemoveImage">
+              <image src="/images/icons/close.png" mode="aspectFit" />
+            </view>
+          </view>
+          <view wx:if="{{form.images.length < maxImages}}" class="image-add" bindtap="onAddImage" hover-class="image-add-hover">
+            <image src="/images/icons/camera.png" mode="aspectFit" />
+            <text>添加图片</text>
+          </view>
+        </view>
+        <text class="field-tip">{{form.images.length ? '已选 ' + form.images.length + ' 张' : '不上传则使用默认封面'}}</text>
+      </view>
+
+      <view wx:if="{{form.isbnText}}" class="field">
+        <text class="field-label">ISBN</text>
+        <text class="isbn-text">{{form.isbnText}}</text>
+      </view>
+
+      <button class="btn btn-primary btn-block" bindtap="onSubmit" disabled="{{submitting}}">{{submitting ? '发布中…' : '发布'}}</button>
+    </view>
+  </block>
+
+  <!-- 发布结果 -->
+  <view wx:if="{{resultSheet}}" class="mask"></view>
+  <view wx:if="{{resultSheet}}" class="sheet result-sheet">
+    <view class="sheet-title">{{resultSheet.title}}</view>
+    <view class="result-lines">
+      <view wx:for="{{resultSheet.lines}}" wx:key="*this">{{item}}</view>
+    </view>
+    <view class="result-actions">
+      <button class="btn btn-ghost result-btn" bindtap="onContinuePublish">继续发布</button>
+      <button class="btn btn-primary result-btn" bindtap="onGoSquare">回广场看看</button>
+    </view>
+  </view>
+</view>

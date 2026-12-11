@@ -1,0 +1,174 @@
+<!-- 我的：个人信息、默认联系方式、校园认证入口、我发布的 / 我收藏的 -->
+<view class="page">
+  <view wx:if="{{loading}}" class="profile-loading">
+    <view class="card section head-skeleton">
+      <view class="skeleton head-avatar"></view>
+      <view class="head-skeleton-info">
+        <view class="skeleton sk-line"></view>
+        <view class="skeleton sk-line sk-line-short"></view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:elif="{{error}}" class="error-state">
+    <image src="/images/icons/warning.png" mode="aspectFit" />
+    <view class="error-text">{{error}}</view>
+    <button class="btn btn-secondary" bindtap="onRetry">重新加载</button>
+  </view>
+
+  <block wx:else>
+    <view class="card section profile-head">
+      <image class="avatar profile-avatar" src="{{user.avatar}}" mode="aspectFill" />
+      <view class="profile-info">
+        <view class="profile-name-row">
+          <text class="profile-name">{{user.nickname}}</text>
+          <view wx:if="{{user.isVerified}}" class="badge-verified">
+            <image src="/images/icons/shield.png" mode="aspectFit" />
+            <text>已认证</text>
+          </view>
+        </view>
+        <view class="profile-sub">{{user.major}} · {{user.grade}}</view>
+      </view>
+    </view>
+
+    <view class="card stats">
+      <view class="stat" data-tab="published" data-status="on_sale" bindtap="onStatTap">
+        <text class="stat-num">{{onSaleCount}}</text>
+        <text class="stat-label">在售</text>
+      </view>
+      <view class="stat" data-tab="published" data-status="sold" bindtap="onStatTap">
+        <text class="stat-num">{{soldCount}}</text>
+        <text class="stat-label">已出</text>
+      </view>
+      <view class="stat" data-tab="favorites" bindtap="onStatTap">
+        <text class="stat-num">{{favCount}}</text>
+        <text class="stat-label">收藏</text>
+      </view>
+    </view>
+
+    <view class="card section settings">
+      <view class="section-title">我的设置</view>
+      <view class="cell" data-field="nickname" bindtap="onEditTap" hover-class="cell-hover">
+        <text class="cell-title">昵称</text>
+        <text class="cell-value">{{user.nickname}}</text>
+        <image class="cell-arrow" src="/images/icons/arrow-right.png" mode="aspectFit" />
+      </view>
+      <view class="cell" data-field="wechat" bindtap="onEditTap" hover-class="cell-hover">
+        <text class="cell-title">微信号</text>
+        <text class="cell-value {{user.wechat ? '' : 'cell-empty'}}">{{user.wechat || '未填写'}}</text>
+        <image class="cell-arrow" src="/images/icons/arrow-right.png" mode="aspectFit" />
+      </view>
+      <view class="cell" data-field="qq" bindtap="onEditTap" hover-class="cell-hover">
+        <text class="cell-title">QQ 号</text>
+        <text class="cell-value {{user.qq ? '' : 'cell-empty'}}">{{user.qq || '未填写'}}</text>
+        <image class="cell-arrow" src="/images/icons/arrow-right.png" mode="aspectFit" />
+      </view>
+      <view wx:if="{{!user.wechat && !user.qq}}" class="notice settings-notice">
+        <image src="/images/icons/warning.png" mode="aspectFit" />
+        <text>还没有填写联系方式，买家无法联系你。</text>
+      </view>
+      <picker mode="selector" range="{{majors}}" value="{{majorIndex}}" bindchange="onMajorChange">
+        <view class="cell" hover-class="cell-hover">
+          <text class="cell-title">专业</text>
+          <text class="cell-value">{{majors[majorIndex]}}</text>
+          <image class="cell-arrow" src="/images/icons/arrow-right.png" mode="aspectFit" />
+        </view>
+      </picker>
+      <picker mode="selector" range="{{grades}}" value="{{gradeIndex}}" bindchange="onGradeChange">
+        <view class="cell" hover-class="cell-hover">
+          <text class="cell-title">年级</text>
+          <text class="cell-value">{{grades[gradeIndex]}}</text>
+          <image class="cell-arrow" src="/images/icons/arrow-right.png" mode="aspectFit" />
+        </view>
+      </picker>
+      <navigator class="cell" url="/pages/verify/verify" hover-class="cell-hover">
+        <text class="cell-title">校园认证</text>
+        <text class="cell-value {{user.isVerified ? 'cell-verified' : ''}}">{{user.isVerified ? '已认证' : '去认证'}}</text>
+        <image class="cell-arrow" src="/images/icons/arrow-right.png" mode="aspectFit" />
+      </navigator>
+    </view>
+
+    <view class="mode-tabs">
+      <view class="mode-tab {{tab === 'published' ? 'mode-tab-active' : ''}}" data-tab="published" bindtap="onTabTap" hover-class="mode-tab-hover">我发布的</view>
+      <view class="mode-tab {{tab === 'favorites' ? 'mode-tab-active' : ''}}" data-tab="favorites" bindtap="onTabTap" hover-class="mode-tab-hover">我收藏的</view>
+    </view>
+
+    <block wx:if="{{tab === 'published'}}">
+      <view class="status-tabs">
+        <view class="status-tab {{status === 'on_sale' ? 'status-tab-active' : ''}}" data-status="on_sale" bindtap="onStatusTap">在售 {{onSaleCount}}</view>
+        <view class="status-tab {{status === 'sold' ? 'status-tab-active' : ''}}" data-status="sold" bindtap="onStatusTap">已出 {{soldCount}}</view>
+      </view>
+      <view wx:if="{{!items.length}}" class="empty">
+        <image src="/images/empty/empty-publish.png" mode="aspectFit" />
+        <view class="empty-title">{{status === 'on_sale' ? '还没有在售的商品' : '还没有已出的商品'}}</view>
+        <view class="empty-desc">{{status === 'on_sale' ? '把闲置发到广场，让它找到下一位同学' : '卖出去的商品会出现在这里'}}</view>
+        <button wx:if="{{status === 'on_sale'}}" class="btn btn-primary" bindtap="onGoPublish">去发布</button>
+      </view>
+      <view wx:else class="item-list">
+        <view class="item card" wx:for="{{items}}" wx:key="id">
+          <view class="item-main" data-id="{{item.id}}" bindtap="onGoodsTap" hover-class="item-main-hover">
+            <image class="item-image" src="{{item.image}}" mode="aspectFill" />
+            <view class="item-body">
+              <view class="item-title">{{item.title}}</view>
+              <view class="item-meta">
+                <text class="tag tag-primary">{{item.district}}</text>
+                <text class="tag tag-plain">{{item.condition}}</text>
+                <text class="item-time">{{item.timeText}}</text>
+              </view>
+              <view class="item-price-row">
+                <text class="price"><text class="price-symbol">¥</text>{{item.priceText}}</text>
+                <text class="tag {{item.sold ? 'tag-sold' : 'tag-success'}}">{{item.sold ? '已出' : '在售'}}</text>
+              </view>
+            </view>
+          </view>
+          <view class="item-actions">
+            <button wx:if="{{!item.sold}}" class="btn btn-ghost btn-small" data-id="{{item.id}}" bindtap="onMarkSoldTap">标记已出</button>
+            <button class="btn btn-danger btn-small" data-id="{{item.id}}" bindtap="onDeleteTap">删除</button>
+          </view>
+        </view>
+      </view>
+    </block>
+
+    <block wx:else>
+      <view wx:if="{{!items.length}}" class="empty">
+        <image src="/images/empty/empty-fav.png" mode="aspectFit" />
+        <view class="empty-title">还没有收藏的商品</view>
+        <view class="empty-desc">在商品详情页点收藏，方便之后再看</view>
+        <button class="btn btn-primary" bindtap="onGoSquare">去广场逛逛</button>
+      </view>
+      <view wx:else class="item-list">
+        <view class="item card" wx:for="{{items}}" wx:key="id">
+          <view class="item-main" data-id="{{item.id}}" bindtap="onGoodsTap" hover-class="item-main-hover">
+            <image class="item-image" src="{{item.image}}" mode="aspectFill" />
+            <view class="item-body">
+              <view class="item-title">{{item.title}}</view>
+              <view class="item-meta">
+                <text class="tag tag-primary">{{item.district}}</text>
+                <text class="tag tag-plain">{{item.condition}}</text>
+                <text class="item-time">{{item.timeText}}</text>
+              </view>
+              <view class="item-price-row">
+                <text class="price"><text class="price-symbol">¥</text>{{item.priceText}}</text>
+                <text wx:if="{{item.sold}}" class="tag tag-sold">已出</text>
+              </view>
+            </view>
+          </view>
+          <view class="item-actions">
+            <button class="btn btn-ghost btn-small" data-id="{{item.id}}" bindtap="onUnfavoriteTap">取消收藏</button>
+          </view>
+        </view>
+      </view>
+    </block>
+  </block>
+
+  <!-- 编辑弹层 -->
+  <view wx:if="{{editField}}" class="mask" bindtap="onEditCancel"></view>
+  <view wx:if="{{editField}}" class="sheet">
+    <view class="sheet-title">{{editTitle}}</view>
+    <input class="input edit-input" type="{{editType}}" value="{{editValue}}" focus maxlength="{{editMaxlength}}" placeholder="{{editPlaceholder}}" bindinput="onEditInput" bindconfirm="onEditSave" />
+    <view class="edit-actions">
+      <button class="btn btn-ghost edit-btn" bindtap="onEditCancel" disabled="{{saving}}">取消</button>
+      <button class="btn btn-primary edit-btn" bindtap="onEditSave" disabled="{{saving}}">{{saving ? '保存中…' : '保存'}}</button>
+    </view>
+  </view>
+</view>
