@@ -179,9 +179,9 @@
       </view>
 
       <view class="field">
-        <text class="field-label">顺路标签</text>
+        <text class="field-label">配送标签（可多选）</text>
         <view class="tag-cloud">
-          <view class="chip {{form.pickupNote === item ? 'chip-active' : ''}}" wx:for="{{pickupNotes}}" wx:key="*this" data-value="{{item}}" bindtap="onPickupTap" hover-class="chip-hover">{{item}}</view>
+          <view class="chip {{item.selected ? 'chip-active' : ''}}" wx:for="{{pickupOptions}}" wx:key="label" data-value="{{item.label}}" bindtap="onPickupTap" hover-class="chip-hover">{{item.label}}</view>
         </view>
       </view>
 

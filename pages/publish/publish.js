@@ -11,6 +11,13 @@ const DISTRICT_LIST = DISTRICTS.filter(function (name) { return name !== '全部
 const DEFAULT_COVER = '/images/goods/box.png'
 const DEFAULT_CONDITION_INDEX = Math.max(0, CONDITIONS.indexOf('九成新'))
 
+function buildPickupOptions(selectedList) {
+  const chosen = Array.isArray(selectedList) ? selectedList : []
+  return PICKUP_NOTES.map(function (label) {
+    return { label: label, selected: chosen.indexOf(label) >= 0 }
+  })
+}
+
 function emptyForm() {
   return {
     title: '',
@@ -19,7 +26,7 @@ function emptyForm() {
     conditionIndex: DEFAULT_CONDITION_INDEX,
     categoryIndex: 0,
     districtIndex: 0,
-    pickupNote: '',
+    pickupNotes: [],
     courseTagsText: '',
     images: [],
     isbn13: '',
@@ -80,7 +87,7 @@ Page({
     categoryList: CATEGORY_LIST,
     districtList: DISTRICT_LIST,
     conditions: CONDITIONS,
-    pickupNotes: PICKUP_NOTES,
+    pickupOptions: buildPickupOptions([]),
     majors: MAJORS,
     grades: GRADES,
     maxImages: MAX_GOODS_IMAGES,
@@ -251,14 +258,15 @@ Page({
   },
 
   // 清掉上一次扫码填进来的内容（书名、价格、课程标签、封面、ISBN、教材 ID）。
-  // 用户自己填的描述、片区、顺路标签保留。
+  // 用户自己填的描述、片区、配送标签保留。
   clearScanFields() {
     const form = emptyForm()
     form.description = this.data.form.description
     form.districtIndex = this.data.form.districtIndex
-    form.pickupNote = this.data.form.pickupNote
+    form.pickupNotes = (this.data.form.pickupNotes || []).slice()
     this.setData({
       form: form,
+      pickupOptions: buildPickupOptions(form.pickupNotes),
       errors: { title: '', price: '' },
       matchedBook: null,
       rememberCustom: false,
@@ -322,7 +330,14 @@ Page({
 
   onPickupTap(e) {
     const value = e.currentTarget.dataset.value
-    this.setData({ 'form.pickupNote': this.data.form.pickupNote === value ? '' : value })
+    const current = (this.data.form.pickupNotes || []).slice()
+    const idx = current.indexOf(value)
+    if (idx >= 0) current.splice(idx, 1)
+    else current.push(value)
+    this.setData({
+      'form.pickupNotes': current,
+      pickupOptions: buildPickupOptions(current)
+    })
   },
 
   onAddImage() {
@@ -381,7 +396,8 @@ Page({
       condition: CONDITIONS[form.conditionIndex] || CONDITIONS[0],
       category: category,
       district: DISTRICT_LIST[form.districtIndex] || DISTRICT_LIST[0],
-      pickupNote: form.pickupNote,
+      pickupNotes: (form.pickupNotes || []).slice(),
+      pickupNote: (form.pickupNotes || []).join(' · '),
       images: images,
       courseTags: String(form.courseTagsText || '').split(/[\s,，、]+/).filter(Boolean),
       isbn13: form.isbn13,
@@ -439,6 +455,7 @@ Page({
   resetAfterPublish() {
     this.setData({
       form: emptyForm(),
+      pickupOptions: buildPickupOptions([]),
       errors: { title: '', price: '' },
       scanState: 'idle',
       scanMessage: '',
@@ -546,6 +563,7 @@ Page({
         condition: condition,
         category: '教材资料',
         district: district,
+        pickupNotes: [],
         pickupNote: '',
         images: [book.cover || DEFAULT_COVER],
         courseTags: book.courses || [],

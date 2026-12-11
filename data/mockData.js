@@ -33,6 +33,14 @@ function item(id, sellerId, hoursAgo, fields) {
   }, fields)
 }
 
+function normalizeNotes(extra) {
+  const src = extra || {}
+  const notes = Array.isArray(src.pickupNotes)
+    ? src.pickupNotes.filter(Boolean)
+    : (src.pickupNote ? [src.pickupNote] : [])
+  return { pickupNotes: notes, pickupNote: notes.join(' · ') }
+}
+
 // 教材类商品：标题、ISBN、课程标签、封面都来自教材字典
 function book(id, sellerId, hoursAgo, price, condition, district, description, extra) {
   const dict = TEXTBOOKS.find(function (entry) { return entry.id === id })
@@ -46,11 +54,12 @@ function book(id, sellerId, hoursAgo, price, condition, district, description, e
     category: '教材资料',
     district: district,
     pickupNote: '',
+    pickupNotes: [],
     images: [dict.cover],
     courseTags: dict.courses.slice(),
     isbn13: dict.isbn13,
     textbookId: dict.id
-  }, extra))
+  }, extra, normalizeNotes(extra)))
 }
 
 // 非教材商品
@@ -63,24 +72,25 @@ function goods(id, sellerId, hoursAgo, title, price, condition, category, distri
     category: category,
     district: district,
     pickupNote: '',
+    pickupNotes: [],
     images: [],
     courseTags: [],
     isbn13: '',
     textbookId: ''
-  }, extra))
+  }, extra, normalizeNotes(extra)))
 }
 
 const MOCK_GOODS = [
   // ---------- 教材 ----------
   book('gs_sx', 'u_2', 30, 15, '九成新', '韵苑', '上册只写到第三章，课后习题没做，无笔记无划线。', {
-    pickupNote: '可送宿舍楼下',
+    pickupNotes: ['可送宿舍楼下', '教学楼顺路'],
     images: ['/images/goods/book-gaoshu-shang.png', '/images/goods/detail-book-1.png']
   }),
   book('gs_xx', 'u_3', 52, 12, '八成新', '紫菘', '下册有少量铅笔笔记，配套习题册一起给。', {
     images: ['/images/goods/book-gaoshu-xia.png', '/images/goods/detail-book-2.png']
   }),
   book('xd', CURRENT_USER_ID, 20, 8, '九成新', '韵苑', '期末复习用了一个月，书角有轻微折痕。', {
-    pickupNote: '图书馆自提'
+    pickupNotes: ['食堂门口当面', '仅限当面交易']
   }),
   book('gl', 'u_5', 8, 15, '全新', '东区', '买重了，全新没翻开过。', {
     pickupNote: '食堂门口当面'
@@ -106,7 +116,7 @@ const MOCK_GOODS = [
   book('jxsj', 'u_7', 28, 14, '九成新', '南区', '机械设计第九版，附课程设计资料。'),
   book('dy', 'u_3', 100, 10, '八成新', '韵苑', '读写教程1，配套学习码未使用。'),
   book('jqxx', 'u_5', 3, 45, '九成新', '紫菘', '周志华西瓜书，只看了前两章。', {
-    pickupNote: '支持校内快递'
+    pickupNotes: ['可送宿舍楼下', '食堂门口当面']
   }),
   book('xh', 'u_6', 44, 15, '九成新', '东区', '信号与系统上册，郑君里第三版。'),
 

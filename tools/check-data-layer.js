@@ -4,7 +4,7 @@
 
 const fs = require('fs')
 const ds = require('../services/dataService.js')
-const { DISTRICTS } = require('../data/constants.js')
+const { DISTRICTS, PICKUP_NOTES } = require('../data/constants.js')
 const { MOCK_GOODS } = require('../data/mockData.js')
 const isbn = require('../utils/isbn.js')
 const gv = require('../utils/goodsView.js')
@@ -30,6 +30,11 @@ async function main() {
   const allowedDistricts = DISTRICTS.filter(function (d) { return d !== '全部' })
   check('片区选项为 紫菘/韵苑/西区/东区/南区',
     JSON.stringify(DISTRICTS) === JSON.stringify(['全部', '紫菘', '韵苑', '西区', '东区', '南区']), DISTRICTS)
+  check('配送标签为 4 项（无图书馆自提、无支持校内快递）',
+    JSON.stringify(PICKUP_NOTES) === JSON.stringify(['可送宿舍楼下', '教学楼顺路', '食堂门口当面', '仅限当面交易']), PICKUP_NOTES)
+  check('所有演示商品配送标签均为合法项', MOCK_GOODS.every(function (g) {
+    return (g.pickupNotes || []).every(function (tag) { return PICKUP_NOTES.indexOf(tag) >= 0 })
+  }))
   check('商品数量不少于 25', MOCK_GOODS.length >= 25, MOCK_GOODS.length)
   check('所有演示商品均属于 5 个合法片区', MOCK_GOODS.every(function (g) { return allowedDistricts.indexOf(g.district) >= 0 }))
   check('5 个片区都有在售演示商品', allowedDistricts.every(function (d) {
@@ -152,9 +157,11 @@ async function main() {
 
   const g = await ds.publishGoods({
     title: '测试持久化', description: 'd', price: 3.5, condition: '全新', category: '生活日用', district: '南区',
-    pickupNote: '食堂门口当面', images: ['/images/goods/box.png'], courseTags: [], isbn13: '', textbookId: ''
+    pickupNotes: ['可送宿舍楼下', '食堂门口当面', '仅限当面交易'], images: ['/images/goods/box.png'], courseTags: [], isbn13: '', textbookId: ''
   })
-  check('发布时快照卖家联系方式', g.sellerContact.wechat === 'hust_xiaolin' && g.sellerId === 'u_me' && g.status === 'on_sale' && g.district === '南区')
+  check('发布时快照卖家联系方式与多选配送标签',
+    g.sellerContact.wechat === 'hust_xiaolin' && g.sellerId === 'u_me' && g.status === 'on_sale' && g.district === '南区' &&
+    JSON.stringify(g.pickupNotes) === JSON.stringify(['可送宿舍楼下', '食堂门口当面', '仅限当面交易']))
   check('价格保留两位小数', g.price === 3.5)
   check('收藏', (await ds.toggleFavorite(g.id)) === true && (await ds.isFavorite(g.id)) === true)
   check('取消收藏', (await ds.toggleFavorite(g.id)) === false && (await ds.isFavorite(g.id)) === false)

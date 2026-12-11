@@ -51,7 +51,8 @@ User 字段：`id / username / nickname / avatar / wechat / qq / major / grade /
 | `condition` | string | 成色，取值见 `CONDITIONS` |
 | `category` | string | 分类，取值见 `CATEGORIES`（不含“全部”） |
 | `district` | string | 片区，取值限定为 `紫菘 / 韵苑 / 西区 / 东区 / 南区` |
-| `pickupNote` | string | 顺路标签，可为空串 |
+| `pickupNotes` | string[] | 配送标签数组（可多选，取值见 `PICKUP_NOTES`） |
+| `pickupNote` | string | 兼容字段，由 `pickupNotes` 以 `' · '` 拼接生成 |
 | `images` | string[] | 图片路径 |
 | `courseTags` | string[] | 课程标签 |
 | `isbn13` | string | 教材 ISBN，非教材为空串 |

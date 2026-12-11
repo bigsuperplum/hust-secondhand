@@ -39,7 +39,7 @@
         <text class="tag tag-primary">{{goods.district}}</text>
         <text class="tag tag-plain">{{goods.category}}</text>
         <text class="tag tag-plain">{{goods.condition}}</text>
-        <text wx:if="{{goods.pickupNote}}" class="tag tag-price">{{goods.pickupNote}}</text>
+        <text wx:for="{{goods.pickupNotes}}" wx:key="*this" class="tag tag-price">{{item}}</text>
       </view>
       <view class="detail-time">发布于 {{goods.timeText}}</view>
     </view>

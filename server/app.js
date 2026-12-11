@@ -4,7 +4,7 @@
 
 const https = require('https')
 const {
-  DISTRICTS, CATEGORIES, GOODS_STATUS, CURRENT_USER_ID, ADMIN_USER_ID,
+  DISTRICTS, CATEGORIES, PICKUP_NOTES, GOODS_STATUS, CURRENT_USER_ID, ADMIN_USER_ID,
   MAX_SEARCH_HISTORY, MAJORS, GRADES
 } = require('../data/constants.js')
 const TEXTBOOKS = require('../data/textbookDict.js')
@@ -45,6 +45,22 @@ const ADMIN_SAMPLE_ISBNS = [
 
 let goodsSequence = 0
 let userSequence = 0
+
+function normalizePickupNotes(draft) {
+  const raw = Array.isArray(draft.pickupNotes)
+    ? draft.pickupNotes
+    : (draft.pickupNote ? [draft.pickupNote] : [])
+  const seen = {}
+  const list = []
+  raw.forEach(function (item) {
+    const label = String(item || '').trim()
+    if (!label || seen[label]) return
+    if (PICKUP_NOTES.indexOf(label) === -1) return
+    seen[label] = true
+    list.push(label)
+  })
+  return list
+}
 
 function asArray(value) {
   return Array.isArray(value) ? value : []
@@ -256,6 +272,7 @@ function createApiApp(options) {
     if (ALLOWED_CATEGORIES.indexOf(category) === -1) {
       throw Object.assign(new Error('不支持的商品分类'), { statusCode: 400 })
     }
+    const pickupNotes = normalizePickupNotes(draft)
     return {
       id: newGoodsId(),
       sellerId: user.id,
@@ -269,7 +286,8 @@ function createApiApp(options) {
       condition: String(draft.condition || '九成新').trim(),
       category: category,
       district: district,
-      pickupNote: String(draft.pickupNote || '').trim(),
+      pickupNotes: pickupNotes,
+      pickupNote: pickupNotes.join(' · '),
       images: asArray(draft.images).slice(),
       courseTags: asArray(draft.courseTags).slice(),
       isbn13: String(draft.isbn13 || '').trim(),

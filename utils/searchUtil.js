@@ -163,7 +163,7 @@ function buildGoodsDoc(goods) {
       goods.category,
       goods.condition,
       goods.sellerName
-    ].map(normalizeInput)
+    ].concat(asArray(goods.pickupNotes)).map(normalizeInput)
   }
 }
 

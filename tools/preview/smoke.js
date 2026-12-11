@@ -530,6 +530,7 @@ async function run(page, base) {
   const goods = await ds('getGoods(' + JSON.stringify(goodsId) + ')')
   check('详情标题与数据层一致', (await text('#wx-body .detail-title')) === goods.title)
   check('详情价格与数据层一致', (await text('#wx-body .detail-price')) === '¥' + goods.price)
+  check('详情页展示多个配送标签', JSON.stringify(await texts('#wx-body .detail-tags .tag-price')) === JSON.stringify(goods.pickupNotes), await texts('#wx-body .detail-tags .tag-price'))
   check('底部操作栏固定在手机框底部', await ev('(function(){var bar=document.querySelector("#wx-body .bottom-bar").getBoundingClientRect();var f=document.getElementById("wx-frame").getBoundingClientRect();return Math.abs(bar.bottom-f.bottom)<1&&bar.height>40})()'))
   check('固定定位没有跑到浏览器窗口底部', await ev('document.querySelector("#wx-body .bottom-bar").getBoundingClientRect().bottom < window.innerHeight'))
   check('轮播页数等于图片数', (await count('#wx-body .wx-swiper-item')) === goods.images.length)
@@ -682,6 +683,22 @@ async function run(page, base) {
   await page.waitFor('window.__preview.currentPage().instance.data.form.description === "附赠课后答案"', 4000, '输入描述')
   check('textarea 内容与 data 一致', (await ev('document.querySelector("#wx-body .form-card .textarea").value')) === '附赠课后答案')
 
+  // 配送标签：4 项可多选且不限数量，保留课程标签
+  const pickupLabels = await texts('#wx-body .form-card .tag-cloud .chip')
+  check('配送标签文案与 4 个选项正确',
+    (await texts('#wx-body .form-card .field-label')).indexOf('配送标签（可多选）') >= 0 &&
+    (await texts('#wx-body .form-card .field-label')).indexOf('课程标签') >= 0 &&
+    JSON.stringify(pickupLabels) === JSON.stringify(['可送宿舍楼下', '教学楼顺路', '食堂门口当面', '仅限当面交易']), pickupLabels)
+  await page.click('#wx-body .form-card .tag-cloud .chip', 0)
+  await page.click('#wx-body .form-card .tag-cloud .chip', 1)
+  await page.click('#wx-body .form-card .tag-cloud .chip', 2)
+  await page.click('#wx-body .form-card .tag-cloud .chip', 3)
+  await page.waitFor('window.__preview.currentPage().instance.data.form.pickupNotes.length === 4', 4000, '全选配送标签')
+  check('配送标签可多选且不限制数量（全选 4 项）', (await count('#wx-body .form-card .tag-cloud .chip-active')) === 4)
+  await page.click('#wx-body .form-card .tag-cloud .chip', 1)
+  await page.waitFor('window.__preview.currentPage().instance.data.form.pickupNotes.length === 3', 4000, '取消一项配送标签')
+  check('再次点击可取消单个配送标签', JSON.stringify(await data('.form.pickupNotes')) === JSON.stringify(['可送宿舍楼下', '食堂门口当面', '仅限当面交易']))
+
   await page.clickText('添加图片')
   await page.waitFor('document.querySelectorAll("#wx-ui-layer .wx-action-sheet-item").length > 1', 4000, '选图菜单')
   await page.clickSheetItem('示例图片：book-cyuyan.png')
@@ -710,10 +727,12 @@ async function run(page, base) {
   /* ---------- 发布：手动发布 ---------- */
   await page.clickText('手动发布')
   await page.waitFor('window.__preview.currentPage().instance.data.mode === "manual"', 4000, '切到手动发布')
-  const manual = await ev('(function(){var d=window.__preview.currentPage().instance.data,f=d.form;return {title:f.title,price:f.price,textbookId:f.textbookId,isbn13:f.isbn13,isbnText:f.isbnText,images:f.images.length,description:f.description,districtIndex:f.districtIndex,scanState:d.scanState}})()')
+  const manual = await ev('(function(){var d=window.__preview.currentPage().instance.data,f=d.form;return {title:f.title,price:f.price,textbookId:f.textbookId,isbn13:f.isbn13,isbnText:f.isbnText,images:f.images.length,description:f.description,districtIndex:f.districtIndex,pickupNotes:f.pickupNotes,scanState:d.scanState}})()')
   check('切到手动发布清掉扫码带进来的教材信息', manual.title === '' && manual.price === '' && manual.textbookId === '' && manual.isbn13 === '' &&
     manual.isbnText === '' && manual.images === 0 && manual.scanState === 'idle', manual)
-  check('切到手动发布保留自己填的描述和片区', manual.description === '附赠课后答案' && manual.districtIndex === districtList.indexOf('西区'), manual)
+  check('切到手动发布保留自己填的描述、片区与配送标签', manual.description === '附赠课后答案' &&
+    manual.districtIndex === districtList.indexOf('西区') &&
+    JSON.stringify(manual.pickupNotes) === JSON.stringify(['可送宿舍楼下', '食堂门口当面', '仅限当面交易']), manual)
   check('手动模式不显示扫码卡片和 ISBN', !(await exists('#wx-body .scan-card')) && !(await exists('#wx-body .isbn-text')))
   const onSaleBeforeManual = await ds('listGoods({ sellerId: "u_me", status: "on_sale", pageSize: 1 }).then(function (r) { return r.total })')
   await page.clickText('发布')
@@ -729,10 +748,13 @@ async function run(page, base) {
   await page.clickText('发布')
   await page.waitFor('window.__preview.currentPage().instance.data.resultSheet', 4000, '手动发布结果')
   const manualGoods = await ds('listGoods({ sellerId: "u_me", status: "on_sale", pageSize: 1 }).then(function (r) { return r.items[0] })')
-  check('手动发布的商品不挂教材、不带 ISBN', manualGoods.title === '二手台灯' && manualGoods.price === 25.5 && manualGoods.textbookId === '' && manualGoods.isbn13 === '' &&
-    manualGoods.description === '附赠课后答案' && manualGoods.district === '西区' && JSON.stringify(manualGoods.images) === JSON.stringify(['/images/goods/box.png']), manualGoods)
+  check('手动发布的商品不挂教材、不带 ISBN 且保存多选配送标签', manualGoods.title === '二手台灯' && manualGoods.price === 25.5 && manualGoods.textbookId === '' && manualGoods.isbn13 === '' &&
+    manualGoods.description === '附赠课后答案' && manualGoods.district === '西区' &&
+    JSON.stringify(manualGoods.pickupNotes) === JSON.stringify(['可送宿舍楼下', '食堂门口当面', '仅限当面交易']) &&
+    JSON.stringify(manualGoods.images) === JSON.stringify(['/images/goods/box.png']), manualGoods)
   await page.clickText('继续发布')
   await page.waitFor('!window.__preview.currentPage().instance.data.resultSheet && window.__preview.currentPage().instance.data.form.title === ""', 4000, '关闭结果')
+  check('发布后配送标签选中状态已清空', (await count('#wx-body .form-card .tag-cloud .chip-active')) === 0)
 
   /* ---------- 发布：批量发教材 ---------- */
   await page.clickText('批量发教材')

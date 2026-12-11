@@ -8,7 +8,7 @@
 // 接口说明见 docs/data-service-contract.md。
 
 const {
-  DISTRICTS, CATEGORIES, MAJORS, GRADES, GOODS_STATUS,
+  DISTRICTS, CATEGORIES, PICKUP_NOTES, MAJORS, GRADES, GOODS_STATUS,
   API_BASE_URL, STORAGE_KEYS, CURRENT_USER_ID, ADMIN_USER_ID,
   CAMPUS_EMAIL_SUFFIX, MAX_SEARCH_HISTORY
 } = require('../data/constants.js')
@@ -304,6 +304,22 @@ function sameTextbook(a, b) {
   return !!(b.isbn13 && a.isbn13 === b.isbn13)
 }
 
+function normalizePickupNotes(draft) {
+  const raw = Array.isArray(draft.pickupNotes)
+    ? draft.pickupNotes
+    : (draft.pickupNote ? [draft.pickupNote] : [])
+  const seen = {}
+  const list = []
+  raw.forEach(function (item) {
+    const label = String(item || '').trim()
+    if (!label || seen[label]) return
+    if (PICKUP_NOTES.indexOf(label) === -1) return
+    seen[label] = true
+    list.push(label)
+  })
+  return list
+}
+
 function buildLocalGoods(draft, user) {
   const title = String(draft.title || '').trim()
   const price = roundPrice(draft.price)
@@ -314,6 +330,7 @@ function buildLocalGoods(draft, user) {
     throw new Error('请选择有效的校园片区（' + ALLOWED_DISTRICTS.join('、') + '）')
   }
   const category = String(draft.category || ALLOWED_CATEGORIES[0]).trim()
+  const pickupNotes = normalizePickupNotes(draft)
   return {
     id: newGoodsId(),
     sellerId: user.id,
@@ -327,7 +344,8 @@ function buildLocalGoods(draft, user) {
     condition: draft.condition || '九成新',
     category: category,
     district: district,
-    pickupNote: draft.pickupNote || '',
+    pickupNotes: pickupNotes,
+    pickupNote: pickupNotes.join(' · '),
     images: asArray(draft.images).slice(),
     courseTags: asArray(draft.courseTags).slice(),
     isbn13: draft.isbn13 || '',

@@ -8,7 +8,7 @@ const os = require('os')
 const path = require('path')
 const http = require('http')
 const { createApiServer } = require('../server/index.js')
-const { DISTRICTS } = require('../data/constants.js')
+const { DISTRICTS, PICKUP_NOTES } = require('../data/constants.js')
 
 let failed = 0
 function check(name, cond, detail) {
@@ -170,10 +170,22 @@ async function main() {
 
     const pub = await api(port, 'POST', '/api/goods', {
       token: tokenA,
-      body: { title: '东区高数笔记', price: 12.5, condition: '九成新', category: '教材资料', district: '东区', images: ['/images/goods/box.png'] }
+      body: {
+        title: '东区高数笔记',
+        price: 12.5,
+        condition: '九成新',
+        category: '教材资料',
+        district: '东区',
+        pickupNotes: ['可送宿舍楼下', '教学楼顺路', '图书馆自提', '支持校内快递', '仅限当面交易'],
+        images: ['/images/goods/box.png']
+      }
     })
+    check('配送标签常量精确为 4 项',
+      JSON.stringify(PICKUP_NOTES) === JSON.stringify(['可送宿舍楼下', '教学楼顺路', '食堂门口当面', '仅限当面交易']), PICKUP_NOTES)
     check('合法片区“东区”发布成功且自动绑定当前认证卖家',
       pub.status === 201 && pub.data.goods.district === '东区' && pub.data.goods.sellerId === loginA.data.user.id && pub.data.goods.isVerified === true)
+    check('多选配送标签保存合法项并过滤已移除标签',
+      JSON.stringify(pub.data.goods.pickupNotes) === JSON.stringify(['可送宿舍楼下', '教学楼顺路', '仅限当面交易']), pub.data.goods.pickupNotes)
     const goodsId = pub.data.goods.id
 
     const loginXiaolin = await api(port, 'POST', '/api/auth/login', { body: { username: 'xiaolin', password: '123456' } })

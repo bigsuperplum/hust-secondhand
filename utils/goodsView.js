@@ -11,8 +11,17 @@ function firstImage(goods) {
   return list && list.length ? list[0] : FALLBACK_IMAGE
 }
 
+function normalizePickupNotes(goods) {
+  if (goods && Array.isArray(goods.pickupNotes)) {
+    return goods.pickupNotes.map(function (s) { return String(s || '').trim() }).filter(Boolean)
+  }
+  const single = goods && goods.pickupNote ? String(goods.pickupNote).trim() : ''
+  return single ? [single] : []
+}
+
 // 卡片 / 列表行共用的字段
 function toCard(goods, now) {
+  const pickupNotes = normalizePickupNotes(goods)
   return {
     id: goods.id,
     title: goods.title,
@@ -23,7 +32,8 @@ function toCard(goods, now) {
     condition: goods.condition,
     timeText: formatRelativeTime(goods.createdAt, now),
     sold: goods.status === 'sold',
-    pickupNote: goods.pickupNote || '',
+    pickupNotes: pickupNotes,
+    pickupNote: pickupNotes.join(' · '),
     sellerName: goods.sellerName,
     sellerAvatar: goods.sellerAvatar || FALLBACK_AVATAR,
     verified: !!goods.isVerified
