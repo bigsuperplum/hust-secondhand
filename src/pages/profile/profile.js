@@ -69,7 +69,7 @@ Page({
   },
 
   onShareAppMessage() {
-    return { title: 'HUST 二手：校园闲置交易广场', path: '/pages/index/index' }
+    return { title: '喻园闲置：校园闲置交易广场', path: '/pages/index/index' }
   },
 
   load() {

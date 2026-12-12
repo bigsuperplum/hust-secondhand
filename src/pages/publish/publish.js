@@ -172,7 +172,7 @@ Page({
   },
 
   onShareAppMessage() {
-    return { title: 'HUST 二手：把闲置发到校园广场', path: '/pages/index/index' }
+    return { title: '喻园闲置：把闲置发到校园广场', path: '/pages/index/index' }
   },
 
   /* ---------- 模式切换 ---------- */

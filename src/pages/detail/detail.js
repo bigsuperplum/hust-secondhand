@@ -30,7 +30,7 @@ Page({
   onShareAppMessage() {
     const goods = this.data.goods
     if (!goods) {
-      return { title: 'HUST 二手', path: '/pages/index/index' }
+      return { title: '喻园闲置', path: '/pages/index/index' }
     }
     return {
       title: goods.title + '｜' + goods.priceText + '元 ' + goods.district,

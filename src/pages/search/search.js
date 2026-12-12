@@ -88,11 +88,11 @@ Page({
   onShareAppMessage() {
     if (this.data.view === 'result' && this.searchedKeyword) {
       return {
-        title: 'HUST 二手：搜“' + this.searchedKeyword + '”',
+        title: '喻园闲置：搜“' + this.searchedKeyword + '”',
         path: '/pages/search/search?keyword=' + encodeURIComponent(this.searchedKeyword)
       }
     }
-    return { title: 'HUST 二手：搜教材、数码、日用', path: '/pages/search/search' }
+    return { title: '喻园闲置：搜教材、数码、日用', path: '/pages/search/search' }
   },
 
   /* ---------- 搜索 ---------- */

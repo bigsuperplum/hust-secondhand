@@ -46,7 +46,7 @@ Page({
 
   onShareAppMessage() {
     return {
-      title: 'HUST 二手：毕业季，教材数码一站配齐',
+      title: '喻园闲置：毕业季，教材数码一站配齐',
       path: '/pages/index/index'
     }
   },
