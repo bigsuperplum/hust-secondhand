@@ -1,0 +1,508 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1720" height="1120" viewBox="0 0 1720 1120">
+  <defs>
+    <pattern id="bp-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#F1F5F9" stroke-width="1"/>
+    </pattern>
+    <filter id="card-shadow" x="-6%" y="-6%" width="114%" height="114%">
+      <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#0F172A" flood-opacity="0.09"/>
+    </filter>
+    <filter id="pin-shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#0F172A" flood-opacity="0.22"/>
+    </filter>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#D97706"/>
+    </marker>
+  </defs>
+
+  <rect width="1720" height="1120" fill="#FFFFFF"/>
+  <rect y="72" width="1720" height="1048" fill="url(#bp-grid)"/>
+
+  <!-- Top Header -->
+  <rect width="1720" height="72" fill="#0F172A"/>
+  <rect width="8" height="72" fill="#64748B"/>
+  <rect x="28" y="20" width="110" height="32" rx="6" fill="#1E293B" stroke="#475569"/>
+  <text x="83" y="36" text-anchor="middle" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="12" font-weight="700" fill="#E2E8F0">PROTOTYPE 04</text>
+  <text x="154" y="29" text-anchor="start" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="19" font-weight="700" fill="#FFFFFF">商品详情、个人中心与校园认证交互线框原型</text>
+  <text x="154" y="52" text-anchor="start" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="12" font-weight="400" fill="#94A3B8">对应页面：pages/detail、pages/profile 与 pages/verify｜覆盖买家/卖家双态、联系复制弹层、账号鉴权与防刷认证</text>
+  <text x="1692" y="36" text-anchor="end" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="12" font-weight="600" fill="#94A3B8">HUST 校园二手交易小程序 · Wireframe Prototype</text>
+
+  
+    <g>
+    <!-- Screen title header above phone -->
+    <rect x="77" y="106" width="324" height="32" rx="6" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
+    <text x="89" y="122" text-anchor="start" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="12.5" font-weight="700" fill="#0F172A">详情页与联系卖家弹层</text>
+    <text x="391" y="122" text-anchor="end" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="10" font-weight="500" fill="#64748B">pages/detail</text>
+
+    <!-- Outer device frame -->
+    <g filter="url(#card-shadow)">
+      <rect x="77" y="148" width="324" height="640" rx="20" fill="#F8FAFC" stroke="#475569" stroke-width="2"/>
+    </g>
+    <clipPath id="clip-77-148">
+      <rect x="78" y="149" width="322" height="638" rx="19"/>
+    </clipPath>
+    <g clip-path="url(#clip-77-148)">
+      <!-- Status bar -->
+      <rect x="77" y="148" width="324" height="20" fill="#F1F5F9"/>
+      <text x="91" y="158" text-anchor="start" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="9.5" font-weight="700" fill="#334155">9:41</text>
+      <rect x="371" y="154" width="16" height="8" rx="2" fill="none" stroke="#475569" stroke-width="1"/>
+      <rect x="373" y="156" width="10" height="4" rx="1" fill="#475569"/>
+      <!-- WeChat Nav Bar -->
+      <rect x="77" y="168" width="324" height="34" fill="#F1F5F9"/>
+      <line x1="77" y1="202" x2="401" y2="202" stroke="#CBD5E1" stroke-width="1"/>
+      <text x="93" y="185" text-anchor="start" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="20" font-weight="600" fill="#334155">‹</text>
+      <text x="239" y="185" text-anchor="middle" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="13" font-weight="700" fill="#0F172A">商品详情</text>
+      <!-- WeChat Capsule -->
+      <rect x="335" y="174" width="56" height="20" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+      <line x1="363" y1="178" x2="363" y2="190" stroke="#CBD5E1" stroke-width="1"/>
+      <text x="349" y="184" text-anchor="middle" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="11" font-weight="700" fill="#334155">···</text>
+      <circle cx="377" cy="184" r="5" fill="none" stroke="#334155" stroke-width="1.4"/>
+      <circle cx="377" cy="184" r="1.8" fill="#334155"/>
+
+      
+      <!-- Swiper Gallery -->
+      <g>
+    <rect x="77" y="202" width="324" height="152" rx="0" fill="#E2E8F0" stroke="#94A3B8" stroke-width="1"/>
+    <line x1="79" y1="204" x2="399" y2="352" stroke="#CBD5E1" stroke-width="1"/>
+    <line x1="399" y1="204" x2="79" y2="352" stroke="#CBD5E1" stroke-width="1"/>
+    <text x="239" y="278" text-anchor="middle" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="9.5" font-weight="600" fill="#64748B">轮播商品图（点击 previewImage 大图预览）</text>
+  </g>
+      <circle cx="231" cy="342" r="3" fill="#FFFFFF"/>
+      <circle cx="243" cy="342" r="3" fill="#94A3B8"/>
+
+      <!-- Price & Tags Card -->
+      <rect x="89" y="362" width="300" height="84" rx="8" fill="#FFFFFF" stroke="#CBD5E1"/>
+      <text x="99" y="380" text-anchor="start" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="16" font-weight="700" fill="#0F172A">¥15</text>
+      <rect x="343" y="372" width="36" height="16" rx="3" fill="#E2E8F0"/>
+      <text x="361" y="380" text-anchor="middle" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="8.5" font-weight="400" fill="#64748B">已出态</text>
+      <text x="99" y="402" text-anchor="start" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="11.5" font-weight="700" fill="#0F172A">高等数学（上册）第七版</text>
+      <g>
+    <rect x="99" y="416" width="38" height="18" rx="9" fill="#334155" stroke="#334155" stroke-width="1"/>
+    <text x="118" y="425" text-anchor="middle" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="9.5" font-weight="600" fill="#FFFFFF">韵苑</text>
+  </g>
+      <g>
+    <rect x="142" y="416" width="52" height="18" rx="9" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1"/>
+    <text x="168" y="425" text-anchor="middle" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="9.5" font-weight="400" fill="#475569">教材资料</text>
+  </g>
+      <g>
+    <rect x="199" y="416" width="44" height="18" rx="9" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1"/>
+    <text x="221" y="425" text-anchor="middle" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="9.5" font-weight="400" fill="#475569">九成新</text>
+  </g>
+      <g>
+    <rect x="248" y="416" width="72" height="18" rx="9" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1"/>
+    <text x="284" y="425" text-anchor="middle" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="9.5" font-weight="400" fill="#475569">可送宿舍楼下</text>
+  </g>
+
+      <!-- Desc + Seller Card -->
+      <rect x="89" y="454" width="300" height="64" rx="8" fill="#FFFFFF" stroke="#CBD5E1"/>
+      <text x="99" y="470" text-anchor="start" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="10" font-weight="700" fill="#334155">商品描述 / 课程标签 / ISBN</text>
+      <text x="99" y="488" text-anchor="start" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="9.5" font-weight="400" fill="#64748B">上册只写到第三章，无笔记无划线。</text>
+      <text x="99" y="505" text-anchor="start" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="9" font-weight="400" fill="#64748B">ISBN: 978-7-04-039663-8</text>
+
+      <rect x="89" y="526" width="300" height="48" rx="8" fill="#FFFFFF" stroke="#CBD5E1"/>
+      <circle cx="111" cy="550" r="14" fill="#E2E8F0" stroke="#94A3B8"/>
+      <text x="133" y="542" text-anchor="start" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="11" font-weight="700" fill="#0F172A">阿泽</text>
+      <rect x="165" y="534" width="46" height="16" rx="8" fill="#D1FAE5"/>
+      <text x="188" y="542" text-anchor="middle" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="8.5" font-weight="600" fill="#065F46">✓ 已认证</text>
+      <text x="133" y="559" text-anchor="start" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="9" font-weight="400" fill="#64748B">已通过校园邮箱认证</text>
+
+      <!-- Contact Sheet Wireframe Overlay -->
+      <rect x="89" y="584" width="300" height="136" rx="10" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.5" stroke-dasharray="5,3"/>
+      <text x="239" y="602" text-anchor="middle" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="10.5" font-weight="700" fill="#1D4ED8">弹层 · 联系卖家（点「我想要」唤起）</text>
+      <rect x="99" y="616" width="280" height="32" rx="6" fill="#F8FAFC" stroke="#CBD5E1"/>
+      <text x="109" y="632" text-anchor="start" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="10" font-weight="600" fill="#0F172A">[微信]  aze_hust</text>
+      <text x="369" y="632" text-anchor="end" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="10" font-weight="700" fill="#2563EB">复制</text>
+      <rect x="99" y="654" width="280" height="32" rx="6" fill="#F8FAFC" stroke="#CBD5E1"/>
+      <text x="109" y="670" text-anchor="start" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="10" font-weight="600" fill="#0F172A">[QQ]   315802471</text>
+      <text x="369" y="670" text-anchor="end" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="10" font-weight="700" fill="#2563EB">复制</text>
+      <text x="239" y="704" text-anchor="middle" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="9" font-weight="400" fill="#DC2626">若均未填：提示「卖家没有填写联系方式」</text>
+
+      <!-- Bottom Action Bar (Buyer / Seller dual note) -->
+      <rect x="77" y="732" width="324" height="56" fill="#FFFFFF" stroke="#CBD5E1"/>
+      <text x="103" y="760" text-anchor="middle" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="9.5" font-weight="400" fill="#475569">♡ 收藏</text>
+      <text x="147" y="760" text-anchor="middle" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="9.5" font-weight="400" fill="#475569">↗ 转发</text>
+      <g>
+    <rect x="179" y="742" width="108" height="34" rx="17" fill="#334155" stroke="#1E293B" stroke-width="1.2"/>
+    <text x="233" y="759" text-anchor="middle" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="10.5" font-weight="600" fill="#FFFFFF">我想要(买家)</text>
+  </g>
+      <g>
+    <rect x="293" y="742" width="98" height="34" rx="17" fill="#F8FAFC" stroke="#2563EB" stroke-width="1.2" stroke-dasharray="4,3"/>
+    <text x="342" y="759" text-anchor="middle" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="10.5" font-weight="600" fill="#1D4ED8">已出/删(卖家)</text>
+  </g>
+    
+      
+    </g>
+  </g>
+    <g>
+    <!-- Screen title header above phone -->
+    <rect x="491" y="106" width="324" height="32" rx="6" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
+    <text x="503" y="122" text-anchor="start" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="12.5" font-weight="700" fill="#0F172A">我的 · 未登录鉴权态</text>
+    <text x="805" y="122" text-anchor="end" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="10" font-weight="500" fill="#64748B">pages/profile (!user)</text>
+
+    <!-- Outer device frame -->
+    <g filter="url(#card-shadow)">
+      <rect x="491" y="148" width="324" height="640" rx="20" fill="#F8FAFC" stroke="#475569" stroke-width="2"/>
+    </g>
+    <clipPath id="clip-491-148">
+      <rect x="492" y="149" width="322" height="638" rx="19"/>
+    </clipPath>
+    <g clip-path="url(#clip-491-148)">
+      <!-- Status bar -->
+      <rect x="491" y="148" width="324" height="20" fill="#F1F5F9"/>
+      <text x="505" y="158" text-anchor="start" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="9.5" font-weight="700" fill="#334155">9:41</text>
+      <rect x="785" y="154" width="16" height="8" rx="2" fill="none" stroke="#475569" stroke-width="1"/>
+      <rect x="787" y="156" width="10" height="4" rx="1" fill="#475569"/>
+      <!-- WeChat Nav Bar -->
+      <rect x="491" y="168" width="324" height="34" fill="#F1F5F9"/>
+      <line x1="491" y1="202" x2="815" y2="202" stroke="#CBD5E1" stroke-width="1"/>
+      
+      <text x="653" y="185" text-anchor="middle" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="13" font-weight="700" fill="#0F172A">我的</text>
+      <!-- WeChat Capsule -->
+      <rect x="749" y="174" width="56" height="20" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+      <line x1="777" y1="178" x2="777" y2="190" stroke="#CBD5E1" stroke-width="1"/>
+      <text x="763" y="184" text-anchor="middle" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="11" font-weight="700" fill="#334155">···</text>
+      <circle cx="791" cy="184" r="5" fill="none" stroke="#334155" stroke-width="1.4"/>
+      <circle cx="791" cy="184" r="1.8" fill="#334155"/>
+
+      
+      <rect x="505" y="228" width="296" height="378" rx="10" fill="#FFFFFF" stroke="#CBD5E1"/>
+      <!-- Auth Tabs -->
+      <rect x="517" y="244" width="272" height="32" rx="6" fill="#E2E8F0"/>
+      <rect x="520" y="247" width="132" height="26" rx="5" fill="#FFFFFF" stroke="#CBD5E1"/>
+      <text x="586" y="260" text-anchor="middle" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="10.5" font-weight="700" fill="#0F172A">账号登录</text>
+      <text x="720" y="260" text-anchor="middle" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="10.5" font-weight="400" fill="#64748B">注册账号</text>
+
+      <text x="517" y="296" text-anchor="start" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="9.8" font-weight="600" fill="#334155">* 用户名（3-20 位字母数字下划线）</text>
+      <rect x="517" y="308" width="272" height="32" rx="5" fill="#F1F5F9" stroke="#CBD5E1"/>
+      <text x="527" y="324" text-anchor="start" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="10.5" font-weight="400" fill="#64748B">xiaolin</text>
+
+      <text x="517" y="356" text-anchor="start" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="9.8" font-weight="600" fill="#334155">* 密码（至少 6 位）</text>
+      <rect x="517" y="368" width="272" height="32" rx="5" fill="#F1F5F9" stroke="#CBD5E1"/>
+      <text x="527" y="384" text-anchor="start" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="11" font-weight="400" fill="#64748B">••••••</text>
+
+      <rect x="517" y="410" width="272" height="40" rx="5" fill="#F8FAFC" stroke="#94A3B8" stroke-dasharray="4,2"/>
+      <text x="527" y="430" text-anchor="start" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="9.5" font-weight="400" fill="#64748B">昵称（选填 · 仅注册模式显示）</text>
+
+      <text x="517" y="464" text-anchor="start" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="9.2" font-weight="400" fill="#DC2626">[红字错误占位：401 密码错 / 409 重名]</text>
+
+      <g>
+    <rect x="517" y="480" width="272" height="36" rx="18" fill="#334155" stroke="#1E293B" stroke-width="1.2"/>
+    <text x="653" y="498" text-anchor="middle" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="10.5" font-weight="600" fill="#FFFFFF">登录 / 注册并登录</text>
+  </g>
+      <g>
+    <rect x="517" y="526" width="272" height="36" rx="18" fill="#E2E8F0" stroke="#64748B" stroke-width="1.2"/>
+    <text x="653" y="544" text-anchor="middle" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="10.5" font-weight="600" fill="#1E293B">微信一键登录 (wx.login)</text>
+  </g>
+      <text x="653" y="584" text-anchor="middle" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="8.8" font-weight="400" fill="#64748B">演示账号：xiaolin/123456 · admin/admin123</text>
+    
+      <g>
+      <rect x="491" y="744" width="324" height="44" fill="#FFFFFF"/>
+      <line x1="491" y1="744" x2="815" y2="744" stroke="#CBD5E1" stroke-width="1"/>
+      <rect x="537" y="751" width="16" height="16" rx="3" fill="#E2E8F0" stroke="#94A3B8" stroke-width="1"/>
+        <text x="545" y="777" text-anchor="middle" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="9.5" font-weight="400" fill="#64748B">广场</text>
+<rect x="645" y="751" width="16" height="16" rx="8" fill="#E2E8F0" stroke="#94A3B8" stroke-width="1"/>
+        <text x="653" y="777" text-anchor="middle" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="9.5" font-weight="400" fill="#64748B">发布</text>
+<rect x="753" y="751" width="16" height="16" rx="3" fill="#334155" stroke="#1E293B" stroke-width="1"/>
+        <text x="761" y="777" text-anchor="middle" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="9.5" font-weight="700" fill="#0F172A">我的</text>
+    </g>
+    </g>
+  </g>
+    <g>
+    <!-- Screen title header above phone -->
+    <rect x="905" y="106" width="324" height="32" rx="6" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
+    <text x="917" y="122" text-anchor="start" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="12.5" font-weight="700" fill="#0F172A">我的 · 已登录管理态</text>
+    <text x="1219" y="122" text-anchor="end" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="10" font-weight="500" fill="#64748B">pages/profile (user)</text>
+
+    <!-- Outer device frame -->
+    <g filter="url(#card-shadow)">
+      <rect x="905" y="148" width="324" height="640" rx="20" fill="#F8FAFC" stroke="#475569" stroke-width="2"/>
+    </g>
+    <clipPath id="clip-905-148">
+      <rect x="906" y="149" width="322" height="638" rx="19"/>
+    </clipPath>
+    <g clip-path="url(#clip-905-148)">
+      <!-- Status bar -->
+      <rect x="905" y="148" width="324" height="20" fill="#F1F5F9"/>
+      <text x="919" y="158" text-anchor="start" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="9.5" font-weight="700" fill="#334155">9:41</text>
+      <rect x="1199" y="154" width="16" height="8" rx="2" fill="none" stroke="#475569" stroke-width="1"/>
+      <rect x="1201" y="156" width="10" height="4" rx="1" fill="#475569"/>
+      <!-- WeChat Nav Bar -->
+      <rect x="905" y="168" width="324" height="34" fill="#F1F5F9"/>
+      <line x1="905" y1="202" x2="1229" y2="202" stroke="#CBD5E1" stroke-width="1"/>
+      
+      <text x="1067" y="185" text-anchor="middle" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="13" font-weight="700" fill="#0F172A">我的</text>
+      <!-- WeChat Capsule -->
+      <rect x="1163" y="174" width="56" height="20" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+      <line x1="1191" y1="178" x2="1191" y2="190" stroke="#CBD5E1" stroke-width="1"/>
+      <text x="1177" y="184" text-anchor="middle" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="11" font-weight="700" fill="#334155">···</text>
+      <circle cx="1205" cy="184" r="5" fill="none" stroke="#334155" stroke-width="1.4"/>
+      <circle cx="1205" cy="184" r="1.8" fill="#334155"/>
+
+      
+      <!-- Header -->
+      <rect x="917" y="212" width="300" height="62" rx="8" fill="#FFFFFF" stroke="#CBD5E1"/>
+      <circle cx="947" cy="243" r="20" fill="#E2E8F0" stroke="#64748B"/>
+      <text x="947" y="243" text-anchor="middle" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="8.5" font-weight="400" fill="#475569">头像</text>
+      <text x="977" y="232" text-anchor="start" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="12" font-weight="700" fill="#0F172A">小林同学</text>
+      <rect x="1031" y="224" width="44" height="16" rx="8" fill="#DBEAFE"/>
+      <text x="1053" y="232" text-anchor="middle" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="8.5" font-weight="400" fill="#1D4ED8">管理员?</text>
+      <rect x="1079" y="224" width="44" height="16" rx="8" fill="#D1FAE5"/>
+      <text x="1101" y="232" text-anchor="middle" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="8.5" font-weight="400" fill="#065F46">已认证?</text>
+      <text x="977" y="252" text-anchor="start" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="9.5" font-weight="400" fill="#64748B">@xiaolin · 计算机 · 大二</text>
+
+      <!-- Stats 3 cols -->
+      <rect x="917" y="282" width="300" height="46" rx="8" fill="#FFFFFF" stroke="#CBD5E1"/>
+      <text x="967" y="298" text-anchor="middle" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="13" font-weight="700" fill="#0F172A">2</text>
+        <text x="967" y="316" text-anchor="middle" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="9" font-weight="400" fill="#64748B">在售</text>
+<text x="1067" y="298" text-anchor="middle" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="13" font-weight="700" fill="#0F172A">1</text>
+        <text x="1067" y="316" text-anchor="middle" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="9" font-weight="400" fill="#64748B">已出</text>
+<text x="1167" y="298" text-anchor="middle" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="13" font-weight="700" fill="#0F172A">3</text>
+        <text x="1167" y="316" text-anchor="middle" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="9" font-weight="400" fill="#64748B">收藏</text>
+
+      <!-- Settings Cells -->
+      <rect x="917" y="336" width="300" height="214" rx="8" fill="#FFFFFF" stroke="#CBD5E1"/>
+      <text x="927" y="352" text-anchor="start" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="10.5" font-weight="700" fill="#0F172A">我的设置</text>
+      <line x1="925" y1="362" x2="1209" y2="362" stroke="#F1F5F9"/>
+        <text x="927" y="374" text-anchor="start" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="9.5" font-weight="400" fill="#334155">昵称</text>
+        <text x="1207" y="374" text-anchor="end" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="9.2" font-weight="400" fill="#64748B">小林同学 ›</text>
+<line x1="925" y1="387" x2="1209" y2="387" stroke="#F1F5F9"/>
+        <text x="927" y="399" text-anchor="start" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="9.5" font-weight="400" fill="#334155">微信号</text>
+        <text x="1207" y="399" text-anchor="end" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="9.2" font-weight="400" fill="#64748B">hust_xiaolin ›</text>
+<line x1="925" y1="412" x2="1209" y2="412" stroke="#F1F5F9"/>
+        <text x="927" y="424" text-anchor="start" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="9.5" font-weight="400" fill="#334155">QQ 号（双空显黄条预警）</text>
+        <text x="1207" y="424" text-anchor="end" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="9.2" font-weight="400" fill="#64748B">20481024 ›</text>
+<line x1="925" y1="437" x2="1209" y2="437" stroke="#F1F5F9"/>
+        <text x="927" y="449" text-anchor="start" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="9.5" font-weight="400" fill="#334155">专业 / 年级（Picker）</text>
+        <text x="1207" y="449" text-anchor="end" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="9.2" font-weight="400" fill="#64748B">计算机 · 大二 ›</text>
+<line x1="925" y1="462" x2="1209" y2="462" stroke="#F1F5F9"/>
+        <text x="927" y="474" text-anchor="start" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="9.5" font-weight="400" fill="#334155">校园认证（跳 verify）</text>
+        <text x="1207" y="474" text-anchor="end" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="9.2" font-weight="400" fill="#64748B">去认证 / 已认证 ›</text>
+<line x1="925" y1="487" x2="1209" y2="487" stroke="#F1F5F9"/>
+        <text x="927" y="499" text-anchor="start" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="9.5" font-weight="400" fill="#334155">切换账号（弹 AuthSheet）</text>
+        <text x="1207" y="499" text-anchor="end" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="9.2" font-weight="400" fill="#64748B">xiaolin ›</text>
+<line x1="925" y1="512" x2="1209" y2="512" stroke="#F1F5F9"/>
+        <text x="927" y="524" text-anchor="start" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="9.5" font-weight="400" fill="#DC2626">退出登录（红字二次确认）</text>
+        <text x="1207" y="524" text-anchor="end" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="9.2" font-weight="400" fill="#64748B">›</text>
+
+      <!-- Published / Favorites Switch -->
+      <rect x="917" y="558" width="300" height="28" rx="6" fill="#E2E8F0"/>
+      <rect x="920" y="561" width="146" height="22" rx="4" fill="#FFFFFF"/>
+      <text x="993" y="572" text-anchor="middle" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="9.5" font-weight="700" fill="#0F172A">我发布的（在售/已出）</text>
+      <text x="1141" y="572" text-anchor="middle" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="9.5" font-weight="400" fill="#64748B">我收藏的</text>
+
+      <!-- Goods Management Row -->
+      <rect x="917" y="594" width="300" height="122" rx="8" fill="#FFFFFF" stroke="#94A3B8"/>
+      <g>
+    <rect x="927" y="604" width="58" height="58" rx="5" fill="#E2E8F0" stroke="#94A3B8" stroke-width="1"/>
+    <line x1="929" y1="606" x2="983" y2="660" stroke="#CBD5E1" stroke-width="1"/>
+    <line x1="983" y1="606" x2="929" y2="660" stroke="#CBD5E1" stroke-width="1"/>
+    <text x="956" y="633" text-anchor="middle" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="9.5" font-weight="600" fill="#64748B">商品图</text>
+  </g>
+      <text x="993" y="616" text-anchor="start" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="10.5" font-weight="600" fill="#0F172A">线性代数（第六版）</text>
+      <text x="993" y="634" text-anchor="start" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="9" font-weight="400" fill="#64748B">韵苑 · 九成新 · 20小时前</text>
+      <text x="993" y="652" text-anchor="start" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="12" font-weight="700" fill="#0F172A">¥8</text>
+      <line x1="925" y1="672" x2="1209" y2="672" stroke="#E2E8F0"/>
+      <g>
+    <rect x="1053" y="680" width="76" height="26" rx="13" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2"/>
+    <text x="1091" y="693" text-anchor="middle" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="10.5" font-weight="600" fill="#334155">标记已出</text>
+  </g>
+      <g>
+    <rect x="1137" y="680" width="68" height="26" rx="13" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.2"/>
+    <text x="1171" y="693" text-anchor="middle" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="10.5" font-weight="600" fill="#B91C1C">删除</text>
+  </g>
+    
+      <g>
+      <rect x="905" y="744" width="324" height="44" fill="#FFFFFF"/>
+      <line x1="905" y1="744" x2="1229" y2="744" stroke="#CBD5E1" stroke-width="1"/>
+      <rect x="951" y="751" width="16" height="16" rx="3" fill="#E2E8F0" stroke="#94A3B8" stroke-width="1"/>
+        <text x="959" y="777" text-anchor="middle" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="9.5" font-weight="400" fill="#64748B">广场</text>
+<rect x="1059" y="751" width="16" height="16" rx="8" fill="#E2E8F0" stroke="#94A3B8" stroke-width="1"/>
+        <text x="1067" y="777" text-anchor="middle" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="9.5" font-weight="400" fill="#64748B">发布</text>
+<rect x="1167" y="751" width="16" height="16" rx="3" fill="#334155" stroke="#1E293B" stroke-width="1"/>
+        <text x="1175" y="777" text-anchor="middle" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="9.5" font-weight="700" fill="#0F172A">我的</text>
+    </g>
+    </g>
+  </g>
+    <g>
+    <!-- Screen title header above phone -->
+    <rect x="1319" y="106" width="324" height="32" rx="6" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
+    <text x="1331" y="122" text-anchor="start" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="12.5" font-weight="700" fill="#0F172A">校园邮箱认证（双态）</text>
+    <text x="1633" y="122" text-anchor="end" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="10" font-weight="500" fill="#64748B">pages/verify</text>
+
+    <!-- Outer device frame -->
+    <g filter="url(#card-shadow)">
+      <rect x="1319" y="148" width="324" height="640" rx="20" fill="#F8FAFC" stroke="#475569" stroke-width="2"/>
+    </g>
+    <clipPath id="clip-1319-148">
+      <rect x="1320" y="149" width="322" height="638" rx="19"/>
+    </clipPath>
+    <g clip-path="url(#clip-1319-148)">
+      <!-- Status bar -->
+      <rect x="1319" y="148" width="324" height="20" fill="#F1F5F9"/>
+      <text x="1333" y="158" text-anchor="start" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="9.5" font-weight="700" fill="#334155">9:41</text>
+      <rect x="1613" y="154" width="16" height="8" rx="2" fill="none" stroke="#475569" stroke-width="1"/>
+      <rect x="1615" y="156" width="10" height="4" rx="1" fill="#475569"/>
+      <!-- WeChat Nav Bar -->
+      <rect x="1319" y="168" width="324" height="34" fill="#F1F5F9"/>
+      <line x1="1319" y1="202" x2="1643" y2="202" stroke="#CBD5E1" stroke-width="1"/>
+      <text x="1335" y="185" text-anchor="start" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="20" font-weight="600" fill="#334155">‹</text>
+      <text x="1481" y="185" text-anchor="middle" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="13" font-weight="700" fill="#0F172A">校园认证</text>
+      <!-- WeChat Capsule -->
+      <rect x="1577" y="174" width="56" height="20" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+      <line x1="1605" y1="178" x2="1605" y2="190" stroke="#CBD5E1" stroke-width="1"/>
+      <text x="1591" y="184" text-anchor="middle" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="11" font-weight="700" fill="#334155">···</text>
+      <circle cx="1619" cy="184" r="5" fill="none" stroke="#334155" stroke-width="1.4"/>
+      <circle cx="1619" cy="184" r="1.8" fill="#334155"/>
+
+      
+      <!-- Top Notice -->
+      <rect x="1331" y="212" width="300" height="44" rx="8" fill="#FFFBEB" stroke="#F59E0B"/>
+      <text x="1341" y="226" text-anchor="start" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="9.2" font-weight="400" fill="#92400E">[提示] 后端生成并校验验证码；本地未配发信时</text>
+      <text x="1341" y="242" text-anchor="start" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="9.2" font-weight="400" fill="#92400E">回显调试验证码，认证结果持久化保存在账号中。</text>
+
+      <!-- Unverified Form Card -->
+      <rect x="1331" y="266" width="300" height="314" rx="8" fill="#FFFFFF" stroke="#CBD5E1"/>
+      <text x="1341" y="284" text-anchor="start" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="12" font-weight="700" fill="#0F172A">用校园邮箱认证</text>
+      <text x="1341" y="300" text-anchor="start" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="9.5" font-weight="400" fill="#64748B">邮箱须以 @hust.edu.cn 结尾</text>
+
+      <text x="1341" y="320" text-anchor="start" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="9.8" font-weight="600" fill="#334155">* 校园邮箱</text>
+      <rect x="1341" y="332" width="280" height="30" rx="5" fill="#F1F5F9" stroke="#CBD5E1"/>
+      <text x="1349" y="347" text-anchor="start" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="10" font-weight="400" fill="#0F172A">u202410001@hust.edu.cn</text>
+
+      <g>
+    <rect x="1341" y="372" width="280" height="32" rx="16" fill="#E2E8F0" stroke="#64748B" stroke-width="1.2"/>
+    <text x="1481" y="388" text-anchor="middle" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="10.5" font-weight="600" fill="#1E293B">获取验证码 / 59 秒后可重新获取</text>
+  </g>
+
+      <!-- Debug Code Echo Box -->
+      <rect x="1341" y="414" width="280" height="52" rx="6" fill="#EFF6FF" stroke="#2563EB" stroke-dasharray="4,2"/>
+      <text x="1481" y="428" text-anchor="middle" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="9" font-weight="400" fill="#1D4ED8">调试验证码（本地开发回显）</text>
+      <text x="1481" y="448" text-anchor="middle" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="15" font-weight="700" fill="#1E3A8A">4 8 2 9 1 6</text>
+
+      <text x="1341" y="480" text-anchor="start" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="9.5" font-weight="600" fill="#334155">* 验证码（6 位数字，5 分钟有效，最多错 5 次）</text>
+      <rect x="1341" y="492" width="280" height="30" rx="5" fill="#F1F5F9" stroke="#CBD5E1"/>
+      <text x="1349" y="507" text-anchor="start" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="10" font-weight="400" fill="#94A3B8">输入 6 位数字验证码</text>
+
+      <g>
+    <rect x="1341" y="534" width="280" height="34" rx="17" fill="#334155" stroke="#1E293B" stroke-width="1.2"/>
+    <text x="1481" y="551" text-anchor="middle" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="10.5" font-weight="600" fill="#FFFFFF">完成认证</text>
+  </g>
+
+      <!-- Verified State Card Comparison -->
+      <rect x="1331" y="592" width="300" height="176" rx="8" fill="#F8FAFC" stroke="#059669" stroke-width="1.5" stroke-dasharray="5,3"/>
+      <text x="1343" y="610" text-anchor="start" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="10" font-weight="700" fill="#065F46">已认证状态卡片（verified = true）</text>
+      <circle cx="1481" cy="654" r="24" fill="#D1FAE5" stroke="#059669" stroke-width="1.5"/>
+      <text x="1481" y="654" text-anchor="middle" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="10" font-weight="700" fill="#065F46">徽章</text>
+      <text x="1481" y="694" text-anchor="middle" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="12.5" font-weight="700" fill="#0F172A">已通过校园认证</text>
+      <text x="1481" y="714" text-anchor="middle" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="10" font-weight="400" fill="#059669">u202410001@hust.edu.cn</text>
+      <text x="1481" y="738" text-anchor="middle" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="9.2" font-weight="400" fill="#64748B">后续发布的商品将自动展示校园认证徽章</text>
+    
+      
+    </g>
+  </g>
+
+    <g filter="url(#pin-shadow)">
+    <circle cx="391" cy="626" r="11" fill="#2563EB" stroke="#FFFFFF" stroke-width="2"/>
+    <text x="391" y="626" text-anchor="middle" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="11" font-weight="700" fill="#FFFFFF">1</text>
+  </g>
+    <g filter="url(#pin-shadow)">
+    <circle cx="391" cy="752" r="11" fill="#2563EB" stroke="#FFFFFF" stroke-width="2"/>
+    <text x="391" y="752" text-anchor="middle" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="11" font-weight="700" fill="#FFFFFF">2</text>
+  </g>
+    <g filter="url(#pin-shadow)">
+    <circle cx="805" cy="520" r="11" fill="#2563EB" stroke="#FFFFFF" stroke-width="2"/>
+    <text x="805" y="520" text-anchor="middle" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="11" font-weight="700" fill="#FFFFFF">3</text>
+  </g>
+    <g filter="url(#pin-shadow)">
+    <circle cx="1219" cy="262" r="11" fill="#2563EB" stroke="#FFFFFF" stroke-width="2"/>
+    <text x="1219" y="262" text-anchor="middle" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="11" font-weight="700" fill="#FFFFFF">4</text>
+  </g>
+    <g filter="url(#pin-shadow)">
+    <circle cx="1219" cy="438" r="11" fill="#2563EB" stroke="#FFFFFF" stroke-width="2"/>
+    <text x="1219" y="438" text-anchor="middle" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="11" font-weight="700" fill="#FFFFFF">5</text>
+  </g>
+    <g filter="url(#pin-shadow)">
+    <circle cx="1219" cy="692" r="11" fill="#2563EB" stroke="#FFFFFF" stroke-width="2"/>
+    <text x="1219" y="692" text-anchor="middle" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="11" font-weight="700" fill="#FFFFFF">6</text>
+  </g>
+    <g filter="url(#pin-shadow)">
+    <circle cx="1633" cy="424" r="11" fill="#2563EB" stroke="#FFFFFF" stroke-width="2"/>
+    <text x="1633" y="424" text-anchor="middle" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="11" font-weight="700" fill="#FFFFFF">7</text>
+  </g>
+    <g filter="url(#pin-shadow)">
+    <circle cx="1633" cy="684" r="11" fill="#2563EB" stroke="#FFFFFF" stroke-width="2"/>
+    <text x="1633" y="684" text-anchor="middle" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="11" font-weight="700" fill="#FFFFFF">8</text>
+  </g>
+
+    <g>
+    <rect x="44" y="826" width="1632" height="260" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
+    <rect x="60" y="814" width="210" height="24" rx="12" fill="#0F172A"/>
+    <text x="165" y="826" text-anchor="middle" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="11.5" font-weight="600" fill="#FFFFFF">交互标注与业务规则说明</text>
+    <g>
+      <rect x="60" y="864" width="388" height="95" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+      <circle cx="78" cy="882" r="10" fill="#2563EB"/>
+      <text x="78" y="882" text-anchor="middle" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="10.5" font-weight="700" fill="#FFFFFF">1</text>
+      <text x="94" y="882" text-anchor="start" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="12" font-weight="700" fill="#0F172A">纯线下撮合联系弹层</text>
+      <text x="74" y="904" text-anchor="start" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="10.8" font-weight="400" fill="#475569">不做支付/购物车/IM；点「我想要」弹</text>
+<text x="74" y="920" text-anchor="start" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="10.8" font-weight="400" fill="#475569">微信/QQ 一键复制，缺失时给明确空态提示。</text>
+    </g><g>
+      <rect x="464" y="864" width="388" height="95" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+      <circle cx="482" cy="882" r="10" fill="#2563EB"/>
+      <text x="482" y="882" text-anchor="middle" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="10.5" font-weight="700" fill="#FFFFFF">2</text>
+      <text x="498" y="882" text-anchor="start" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="12" font-weight="700" fill="#0F172A">买家/卖家双视角底栏</text>
+      <text x="478" y="904" text-anchor="start" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="10.8" font-weight="400" fill="#475569">买家显「我想要」（已出置灰）；卖家本人</text>
+<text x="478" y="920" text-anchor="start" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="10.8" font-weight="400" fill="#475569">自动切换为「标记已出」与「删除」确认。</text>
+    </g><g>
+      <rect x="868" y="864" width="388" height="95" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+      <circle cx="886" cy="882" r="10" fill="#2563EB"/>
+      <text x="886" y="882" text-anchor="middle" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="10.5" font-weight="700" fill="#FFFFFF">3</text>
+      <text x="902" y="882" text-anchor="start" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="12" font-weight="700" fill="#0F172A">三通道鉴权与哈希存储</text>
+      <text x="882" y="904" text-anchor="start" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="10.8" font-weight="400" fill="#475569">支持账号登录、注册与微信登录；服务端</text>
+<text x="882" y="920" text-anchor="start" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="10.8" font-weight="400" fill="#475569">scrypt 加盐哈希存密，Bearer Token 鉴权。</text>
+    </g><g>
+      <rect x="1272" y="864" width="388" height="95" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+      <circle cx="1290" cy="882" r="10" fill="#2563EB"/>
+      <text x="1290" y="882" text-anchor="middle" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="10.5" font-weight="700" fill="#FFFFFF">4</text>
+      <text x="1306" y="882" text-anchor="start" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="12" font-weight="700" fill="#0F172A">角色/认证徽章与调试入口</text>
+      <text x="1286" y="904" text-anchor="start" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="10.8" font-weight="400" fill="#475569">展示管理员与校园认证徽章；2 秒内连点</text>
+<text x="1286" y="920" text-anchor="start" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="10.8" font-weight="400" fill="#475569">头像 5 次可演示切换普通用户/管理员角色。</text>
+    </g><g>
+      <rect x="60" y="971" width="388" height="95" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+      <circle cx="78" cy="989" r="10" fill="#2563EB"/>
+      <text x="78" y="989" text-anchor="middle" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="10.5" font-weight="700" fill="#FFFFFF">5</text>
+      <text x="94" y="989" text-anchor="start" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="12" font-weight="700" fill="#0F172A">联系方式校验与预警条</text>
+      <text x="74" y="1011" text-anchor="start" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="10.8" font-weight="400" fill="#475569">微信号 6-20 位、QQ 号 5-12 位正则校验；</text>
+<text x="74" y="1027" text-anchor="start" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="10.8" font-weight="400" fill="#475569">双空时展示黄色预警条；后端防越权提权。</text>
+    </g><g>
+      <rect x="464" y="971" width="388" height="95" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+      <circle cx="482" cy="989" r="10" fill="#2563EB"/>
+      <text x="482" y="989" text-anchor="middle" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="10.5" font-weight="700" fill="#FFFFFF">6</text>
+      <text x="498" y="989" text-anchor="start" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="12" font-weight="700" fill="#0F172A">商品并发锁与联动清理</text>
+      <text x="478" y="1011" text-anchor="start" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="10.8" font-weight="400" fill="#475569">标记已出/删除/取消收藏按 ID 加防并发锁；</text>
+<text x="478" y="1027" text-anchor="start" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="10.8" font-weight="400" fill="#475569">删除商品同步清理全站收藏记录。</text>
+    </g><g>
+      <rect x="868" y="971" width="388" height="95" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+      <circle cx="886" cy="989" r="10" fill="#2563EB"/>
+      <text x="886" y="989" text-anchor="middle" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="10.5" font-weight="700" fill="#FFFFFF">7</text>
+      <text x="902" y="989" text-anchor="start" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="12" font-weight="700" fill="#0F172A">验证码防刷与改邮箱保护</text>
+      <text x="882" y="1011" text-anchor="start" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="10.8" font-weight="400" fill="#475569">限 @hust.edu.cn，60s 冷却、5 分钟过期、</text>
+<text x="882" y="1027" text-anchor="start" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="10.8" font-weight="400" fill="#475569">5 次错熔断；修改邮箱提交立即解锁重发。</text>
+    </g><g>
+      <rect x="1272" y="971" width="388" height="95" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+      <circle cx="1290" cy="989" r="10" fill="#2563EB"/>
+      <text x="1290" y="989" text-anchor="middle" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="10.5" font-weight="700" fill="#FFFFFF">8</text>
+      <text x="1306" y="989" text-anchor="start" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="12" font-weight="700" fill="#0F172A">持久化校园认证徽章</text>
+      <text x="1286" y="1011" text-anchor="start" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="10.8" font-weight="400" fill="#475569">核验成功后持久化 isVerified 与邮箱，</text>
+<text x="1286" y="1027" text-anchor="start" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="10.8" font-weight="400" fill="#475569">此后新发商品自动在详情与卖家卡带徽章。</text>
+    </g>
+  </g>
+  
+
+  <text x="1692" y="1106" text-anchor="end" dominant-baseline="central" font-family='-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif' font-size="10.5" font-weight="400" fill="#94A3B8">低/中保真线框原型图：专注页面骨架、信息层级、多状态切换与交互标注（视觉配色见 product/ui/）</text>
+</svg>

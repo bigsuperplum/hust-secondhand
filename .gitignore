@@ -1,10 +1,18 @@
 # WeChat DevTools local config
 project.private.config.json
+src/project.private.config.json
 
-# Generated preview / temp files
+# Local-only reference files (not part of public submission repo)
+提交要求.jpg
+code_artifact.md
+
+# Generated preview / backend runtime / temp files
 tools/_contact_sheet.png
+src/tools/_contact_sheet.png
 .tmp_isbn/
+src/.tmp_isbn/
 server/data/
+src/server/data/
 
 # Node / build / coverage
 node_modules/
